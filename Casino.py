@@ -18,7 +18,25 @@ STARTING_MONEY_HARDCORE = 100000
 STARTING_MONEY_TROLL = 2000
 credit_safe = 0
 
-print("Willkommen, zu meinem Spiel, indem du GKcredits erspielen kannst.")
+def randomize_numbers():
+    for _ in range(SPINNING_STEPS):
+        sys.stdout.write(f"\r{random.randint(1, 9)} {random.randint(1, 9)} {random.randint(1, 9)}")
+        sys.stdout.flush()
+        time.sleep(CHANGING_SPEED)
+
+    first_number = random.randint( 1, 9)
+    second_number = random.randint( 1, 9)
+    third_number = random.randint( 1, 9)
+    for i in range(3):
+        sys.stdout.write(f"\r{first_number if i >= 0 else ' '} {second_number if i >= 1 else ' '} {third_number if i >= 2 else ' '}")
+        sys.stdout.flush()
+        time.sleep(0.5)
+
+    print(f"\r{first_number} {second_number} {third_number}")
+    return first_number, second_number, third_number
+
+
+print(f"{BACKGROUNDCOLOR_LIGHTBLACK}{BOLD}Willkommen, zu meinem Spiel, indem du GKcredits erspielen kannst.{RESET}")
 time.sleep(3)
 while True:
     modus_auswahl = input(f"Willst du den Normalen-, den Hardcore-, oder den Trollmodus starten? \n [normal] [hardcore] [troll]   ").lower() 
@@ -93,22 +111,8 @@ while True:
                     print("Los gehts!")
                     time.sleep(1) 
 
+                    first_number, second_number, third_number = randomize_numbers()
                         
-                    for _ in range(SPINNING_STEPS):
-                            sys.stdout.write(f"\r{random.randint(1, 9)} {random.randint(1, 9)} {random.randint(1, 9)}")
-                            sys.stdout.flush()
-                            time.sleep(CHANGING_SPEED)
-
-                    first_number = random.randint( 1, 9)
-                    second_number = random.randint( 1, 9)
-                    third_number = random.randint( 1, 9)
-                    for i in range(3):
-                            sys.stdout.write(f"\r{first_number if i >= 0 else ' '} {second_number if i >= 1 else ' '} {third_number if i >= 2 else ' '}")
-                            sys.stdout.flush()
-                            time.sleep(0.5)
-
-                    print(f"\r{first_number} {second_number} {third_number}")
-
                     if (first_number == second_number == third_number):
                             
                         if (first_number == second_number == third_number == 7):
@@ -210,7 +214,7 @@ while True:
                                 print (f"Du hast {BOLD}{credit_safe:,.2f}{RESET} GKcredits")
                             elif credit_safe <= 0:
                                 print("Du hast keine GKcredits mehr, deswegen wird das Spiel beendet. Danke fürs spielen!")
-                                break
+                                sys.exit()
                     elif eingabe_2 == "end":
                             if starting_money_existence == False:
                                 credit_safe -= STARTING_MONEY
@@ -755,6 +759,7 @@ while True:
                                         file = open("punktestand_troll.txt", "w")
                                         file.write(str(int(credit_safe)))
                                         file.close()
+                                        print("Punktestand wurde gespeichert. Danke fürs Spielen!")
                                         sys.exit()
                                         
                                     elif credit_safe < 0:
@@ -764,6 +769,7 @@ while True:
                                             file = open("punktestand_troll.txt", "w")
                                             file.write(str(int(credit_safe)))
                                             file.close()
+                                            print("Punktestand wurde gespeichert. Danke fürs Spielen!")
                                             sys.exit()
                                         
                                         
