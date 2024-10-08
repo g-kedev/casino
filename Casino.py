@@ -158,7 +158,7 @@ def randomize_numbers():
     print(f"\r{first_number} {second_number} {third_number}")
     return first_number, second_number, third_number
 
-def money_bet_request():
+def money_bet_request(credit_safe):
     while True:
         try:
             money_bet = float(input(f"Du hast {BOLD}{credit_safe:,.2f}{RESET} GKcredits, wie viele möchtest du setzten?   "))
@@ -167,7 +167,7 @@ def money_bet_request():
             elif money_bet <= 0:
                 print(f" Der Einsatz muss grösser als '0' sein")
             else:
-                return money_bet
+                return money_bet, credit_safe
         except ValueError:
             print("Gib eine Zahl ein.")
 
@@ -247,6 +247,15 @@ def choosing_savefile(game_mode):
 
 print(f"{BACKGROUNDCOLOR_LIGHTBLACK}{BOLD}Willkommen, zu meinem Spiel, indem du GKcredits erspielen kannst.{RESET}")
 time.sleep(3)
+
+
+
+
+
+
+
+
+
 while True:
     game_mode_selection = input(f"Willst du den Normalen-, den Hardcore-, oder den Trollmodus starten? \n [normal] [hardcore] [troll]   ").lower() 
     game_mode = game_mode_selection
@@ -292,7 +301,7 @@ while True:
                     profit_calculated = 0
                     money_bet = 0
 
-                    credit_safe, money_bet = money_bet_request()
+                    credit_safe, money_bet = money_bet_request(credit_safe)
                     
                     credit_safe -= money_bet
                     print("Los gehts!")
@@ -649,5 +658,5 @@ while True:
                     
                 elif eingabe_2 == "weiter": 
                     continue
-else:
-    print("Ungültige Eingabe.")
+    else:
+        print("Ungültige Eingabe.")
