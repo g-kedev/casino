@@ -232,11 +232,9 @@ def loading_score():
         with open(f"{savefile}", "r") as load_score_request:
             load_score = load_score_request.read().strip()
             credit_safe = int(load_score)
-            time.sleep(0)
             print(f"Punktestand wurde geladen, du hast {credit_safe} GKcredits.")
 
     else:
-        time.sleep(0)
         print("Punktestand wurde nicht geladen.")
         credit_safe = 0
     return credit_safe
@@ -273,10 +271,22 @@ def get_game_mode():
             return game_mode_selection
         else:
             print("Ungültiger Modus.")
+        
+def get_input(prompt: str, options: list[str]) -> str:
+        eingabe_2 = input(prompt).lower()   
+        if eingabe_2 not in options:
+                print(f"Ungültige Eingabe. Bitte schreibe {', '.join(options[:-1])} oder {options[-1]}.")
+                return get_input(prompt, options)
+        return eingabe_2
             
-print(f"{BACKGROUNDCOLOR_LIGHTBLACK}{BOLD}Willkommen, zu meinem Spiel, indem du GKcredits erspielen kannst.{RESET}")
+def get_profit_output(expression, profit_calculated, money_bet):
+    effectiv_profit = profit_calculated - money_bet
+    if effectiv_profit >= 0:
+        print(f"{expression} Gewinn! Du hast einen profit von {BOLD}{effectiv_profit:,.2f}{RESET} GKcredits gemacht!")
+    elif effectiv_profit < 0:
+        print(f"{expression} Verlust! Du hast insgesamt {effectiv_profit:,.2f} GKcredits verloren!")
 
-time.sleep(0)
+print(f"{BACKGROUNDCOLOR_LIGHTBLACK}{BOLD}Willkommen, zu meinem Spiel, indem du GKcredits erspielen kannst.{RESET}")
 
 game_mode = get_game_mode()
 
@@ -285,13 +295,10 @@ if game_mode == "normal":
         balance = None
         profit= 0
         loss = 0
-        time.sleep(0)        
 
         credit_safe = loading_score()
 
         print(f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Hallo, du befindest dich im normalen Modus, \nverdiene dir GKcredits und werde reich.{RESET}")
-
-        time.sleep(0)
 
         if credit_safe <= -10000:
             print("Du hast zu grosse Schulden. Das Spiel wird beendet.")
@@ -305,14 +312,7 @@ if game_mode == "normal":
             print(f"Du hast{BOLD}{credit_safe}{RESET} GKcredits. Viel Erfolg!")
             starting_money_existence = True
 
-        time.sleep(0)
-
-        def get_input(prompt: str, options: list[str]) -> str:
-            eingabe_2 = input(prompt).lower()   
-            if eingabe_2 not in options:
-                    print(f"Ungültige Eingabe. Bitte schreibe {', '.join(options[:-1])} oder {options[-1]}.")
-                    return get_input(prompt, options)
-            return eingabe_2
+       
 
         if __name__ == "__main__":
 
@@ -328,7 +328,6 @@ if game_mode == "normal":
 
                 credit_safe -= money_bet   
                 print("Los gehts!")
-                time.sleep(0) 
 
                 first_number, second_number, third_number = randomize_numbers()
 
@@ -342,11 +341,7 @@ if game_mode == "normal":
 
                 expression = show_balance(profit_calculated, balance)
 
-                effectiv_profit = profit_calculated - money_bet
-                if effectiv_profit >= 0:
-                    print(f"{expression} Gewinn! Du hast einen profit von {BOLD}{effectiv_profit:,.2f}{RESET} GKcredits gemacht!")
-                elif effectiv_profit < 0:
-                    print(f"{expression} Verlust! Du hast insgesamt {effectiv_profit:,.2f} GKcredits verloren!")
+                get_profit_output(expression)
 
                 if credit_safe <= 0:
                     print(f"Du hast {credit_safe} GKcredits, deswegen wird das Spiel beendet. Danke fürs Spielen!")
@@ -403,11 +398,9 @@ elif game_mode == "hardcore":
 
         credit_safe = loading_score()
 
-        time.sleep(0)        
 
         print(f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Willkommen zum {FAIL}hardcore Modus.{RESET}{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK} Gewinne viel oder verliere alles!{RESET}")
 
-        time.sleep(0)
 
         if credit_safe <= -2000:
             print("Du hast zu grosse Schulden. Das Spiel wird beendet.")
@@ -421,16 +414,6 @@ elif game_mode == "hardcore":
             print(f"Du hast{BOLD}{credit_safe}{RESET} GKcredits. Versuch nicht Bankrott zu gehen.")
             starting_money_existence = True
 
-        time.sleep(0)
-
-        def get_input(prompt: str, options: list[str]) -> str:
-            eingabe_2 = input(prompt).lower()   
-            if eingabe_2 not in options:
-                    print(f"Ungültige Eingabe. Bitte schreibe {', '.join(options[:-1])} oder {options[-1]}.")
-                    return get_input(prompt, options)
-            return eingabe_2
-
-
         eingabe_1 = get_input(f"Schreibe 'start' und drück Enter um zu Spielen :   ", ["start", "weiter"])
         while True:
 
@@ -442,7 +425,6 @@ elif game_mode == "hardcore":
                         
             credit_safe -= money_bet
             print("Los gehts!")
-            time.sleep(0) 
 
             first_number, second_number, third_number = randomize_numbers()
 
@@ -456,11 +438,7 @@ elif game_mode == "hardcore":
 
             expression =  show_balance(profit_calculated, balance)
 
-            effectiv_profit = profit_calculated - money_bet
-            if profit_calculated >= 0:
-                print(f"{expression} Gewinn! Du hast einen profit von {BOLD}{effectiv_profit}{RESET} GKcredits gemacht!")
-            elif profit_calculated < 0:
-                print(f"{expression} Verlust! Du hast insgesamt {BOLD}{effectiv_profit}{RESET} GKcredits verloren!")
+            get_profit_output(expression, profit_calculated, money_bet)
 
             if credit_safe <= 0:
                 print(f"Du hast {credit_safe} GKcredits, deswegen wird das Spiel beendet. Danke fürs spielen!")
@@ -515,11 +493,9 @@ elif game_mode == "troll":
 
         credit_safe = loading_score()
 
-        time.sleep(0)        
 
         print(f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Du befindest dich im troll Modus, desto mehr unglück du hast, \ndesto mehr gewinnst du.{RESET}")
 
-        time.sleep(0)
 
         if credit_safe <= -2000:
             print("Du hast zu grosse Schulden. Das Spiel wird beendet.")
@@ -533,15 +509,6 @@ elif game_mode == "troll":
             print(f"Du hast{BOLD}{credit_safe}{RESET} GKcredits. Viel Erfolg!")
             starting_money_existence = True
 
-        time.sleep(0)
-
-        def get_input(prompt: str, options: list[str]) -> str:
-            eingabe_2 = input(prompt).lower()   
-            if eingabe_2 not in options:
-                    print(f"Ungültige Eingabe. Bitte schreibe {', '.join(options[:-1])} oder {options[-1]}.")
-                    return get_input(prompt, options)
-            return eingabe_2
-
 
         eingabe_1 = get_input(f"Schreibe 'start' und drück Enter um zu Spielen :   ", ["start", "weiter"])
         while True:
@@ -553,7 +520,6 @@ elif game_mode == "troll":
                         
             credit_safe -= money_bet
             print("Los gehts!")
-            time.sleep(0) 
                 
             first_number, second_number, third_number = randomize_numbers()
 
@@ -567,11 +533,7 @@ elif game_mode == "troll":
 
             expression =  show_balance(profit_calculated, balance)
 
-            effectiv_profit = profit_calculated - money_bet
-            if profit_calculated >= 0:
-                print(f"{expression} Gewinn! Du hast einen profit von {BOLD}{effectiv_profit}{RESET} GKcredits gemacht!")
-            elif profit_calculated < 0:
-                print(f"{expression} Verlust! Du hast insgesamt {effectiv_profit} GKcredits verloren!")
+            get_profit_output(expression, profit_calculated, money_bet)
 
             if credit_safe <= 0:
                 print(f"Du hast {credit_safe} GKcredits, deswegen wird das Spiel beendet. Danke fürs spielen!")
