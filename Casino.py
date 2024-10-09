@@ -215,9 +215,9 @@ def show_balance(profit_calculated, balance):
         if profit_calculated >= confs["threshold"]:
             return confs["expression"]
 
-def prompt_yes_no():
+def prompt_yes_no(question):
     while True:
-        request = input("Willst du deinen letzten Punktestand laden? [ja] [nein]   ")
+        request = input(f"{question} [ja] [nein]   ")
         if request == "ja":
             return True     
         elif request == "nein":
@@ -226,7 +226,7 @@ def prompt_yes_no():
 
 
 def loading_score():
-    load_score = prompt_yes_no()
+    load_score = prompt_yes_no("Willst du deinen letzten Punktestand laden?")
     if load_score:
         savefile = choosing_savefile(game_mode)
         with open(f"{savefile}", "r") as load_score_request:
@@ -244,6 +244,28 @@ def loading_score():
 
 def choosing_savefile(game_mode):
     return CONFIG[game_mode]["savefile"]
+
+def save_score(credit_safe):
+
+    savefile = choosing_savefile(game_mode)
+
+    safe_score = prompt_yes_no("Willst du deinen Punktestand speichern?") 
+
+    if safe_score and credit_safe < 0:
+        safe_score = prompt_yes_no("Du hast schulden, bist du sicher dass du deine GKcredits trotzdem speichern willst?")
+
+    if safe_score:
+        try:
+            with open(f"{savefile}", "w") as file: 
+                file.write(str(int(credit_safe)))
+            print("Der Punktestand wurde gespeichert.")
+        except Exception as error:
+            print(f"Fehler. Punktestand konnte nicht gespeichert werden: {error}")
+            
+    else:
+        print("Punktestand wurde nicht gespeichert.")
+
+print(f"{BACKGROUNDCOLOR_LIGHTBLACK}{BOLD}Willkommen, zu meinem Spiel, indem du GKcredits erspielen kannst.{RESET}")
 
 print(f"{BACKGROUNDCOLOR_LIGHTBLACK}{BOLD}Willkommen, zu meinem Spiel, indem du GKcredits erspielen kannst.{RESET}")
 time.sleep(3)
@@ -348,40 +370,11 @@ while True:
 
                                 elif credit_safe < 0:
                                     print(f"Du hast schulden im Wert von {BOLD}{credit_safe:,.2f}{RESET} GKcredits.")
-                            while True:
-                                safe_score = input ("Willst du deinen Punktestand speichern? [ja] [nein]   ")
 
-                                if safe_score == "ja" :
-                                    if credit_safe >= 0:
-                                        print(f"Punktestand wurde gespeichert. Danke fürs spielen!")
-                                        file = open("punktestand_normal.txt", "w")
-                                        file.write(str(int(credit_safe)))
-                                        file.close()
-                                        sys.exit()
-                                        
-                                    elif credit_safe < 0:
-                                        make_sure_to_safe = input("Du hast schulden, bist du sicher dass du deine GKcredits trotzdem speichern willst? \n[ja] [nein]   ").lower()
-                                        if make_sure_to_safe == "ja":
-                                            print("Der Punktestand wurde gespeichert. Danke fürs spielen!")
-                                            file = open("punktestand_normal.txt", "w")
-                                            file.write(str(int(credit_safe)))
-                                            file.close()
-                                            sys.exit()
-                                        
-                                        
-                                        elif make_sure_to_safe == "nein":
-                                            sys.exit()
-                                        
-                                        else:
-                                            print("Ungültige Eingabe.")
-                                    
+                            save_score(credit_safe)
+                            print("Das Spiel wird beendet. Danke fürs spielen!")
+                            sys.exit()
 
-                                elif safe_score == "nein":
-                                        print("Punktestand wurde nicht gespeichert. Danke fürs spielen!")
-                                        sys.exit()
-                                else:
-                                    print("Ungültige Eingabe.")
-                        
                     elif eingabe_2 == "weiter": 
                         continue
 
@@ -492,39 +485,11 @@ while True:
 
                             elif credit_safe < 0:
                                 print(f"Du hast schulden im Wert von {BOLD}{credit_safe:,.2f}{RESET} GKcredits.")
-                        while True:
-                            safe_score = input ("Willst du deinen Punktestand speichern? [ja] [nein]   ")
-
-                            if safe_score == "ja" :
-                                if credit_safe >= 0:
-                                    file = open("punktestand_hardcore.txt", "w")
-                                    file.write(str(int(credit_safe)))
-                                    file.close()
-                                    sys.exit()
-                                    
-                                elif credit_safe < 0:
-                                    make_sure_to_safe = input("Du hast schulden, bist du sicher dass du deine GKcredits trotzdem speichern willst? \n[ja] [nein]   ").lower()
-                                    if make_sure_to_safe == "ja":
-                                        print("Der Punktestand wurde gespeichert. Danke fürs spielen!")
-                                        file = open("punktestand_hardcore.txt", "w")
-                                        file.write(str(int(credit_safe)))
-                                        file.close()
-                                        sys.exit()
-                                    
-                                    
-                                    elif make_sure_to_safe == "nein":
-                                        sys.exit()
-                                    
-                                    else:
-                                        print("Ungültige Eingabe.")
-                                
-
-                            elif safe_score == "nein":
-                                    print("Punktestand wurde nicht gespeichert. Danke fürs spielen!")
-                                    sys.exit()
-                            else:
-                                print("Ungültige Eingabe.")
                     
+                            save_score(credit_safe)
+                            print("Das Spiel wird beendet. Danke fürs spielen!")
+                            sys.exit()
+
                 elif eingabe_2 == "weiter": 
                     continue
 
@@ -630,41 +595,11 @@ while True:
 
                             elif credit_safe < 0:
                                 print(f"Du hast schulden im Wert von {BOLD}{credit_safe:,.2f}{RESET} GKcredits.")
-                        while True:
-                            safe_score = input ("Willst du deinen Punktestand speichern? [ja] [nein]   ")
-
-                            if safe_score == "ja" :
-                                if credit_safe >= 0:
-                                    file = open("punktestand_troll.txt", "w")
-                                    file.write(str(int(credit_safe)))
-                                    file.close()
-                                    print("Punktestand wurde gespeichert. Danke fürs Spielen!")
-                                    sys.exit()
-                                    
-                                elif credit_safe < 0:
-                                    make_sure_to_safe = input("Du hast schulden, bist du sicher dass du deine GKcredits trotzdem speichern willst? \n[ja] [nein]   ").lower()
-                                    if make_sure_to_safe == "ja":
-                                        print("Der Punktestand wurde gespeichert. Danke fürs spielen!")
-                                        file = open("punktestand_troll.txt", "w")
-                                        file.write(str(int(credit_safe)))
-                                        file.close()
-                                        print("Punktestand wurde gespeichert. Danke fürs Spielen!")
-                                        sys.exit()
-                                    
-                                    
-                                    elif make_sure_to_safe == "nein":
-                                        sys.exit()
-                                    
-                                    else:
-                                        print("Ungültige Eingabe.")
-                                
-
-                            elif safe_score == "nein":
-                                    print("Punktestand wurde nicht gespeichert. Danke fürs spielen!")
-                                    sys.exit()
-                            else:
-                                print("Ungültige Eingabe.")
                     
+                            save_score(credit_safe)
+                            print("Das Spiel wird beendet. Danke fürs spielen!")
+                            sys.exit()
+
                 elif eingabe_2 == "weiter": 
                     continue
     else:
