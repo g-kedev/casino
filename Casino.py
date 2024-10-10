@@ -80,27 +80,27 @@ CONFIG = {
               #negativ win it takes the "profit" from the credit safe addtionaly to the money bet to create an even bigger loss
          ],
        "triple": [
-            { "threshold": 5000,"profit": -500 },
-            { "threshold": 1000,"profit": -150 },
-            { "threshold": 500, "profit":  -100 },
-            { "threshold": 0,   "profit":    -50 },
+            { "threshold": 5000,"profit": -50 },
+            { "threshold": 1000,"profit": -15 },
+            { "threshold": 500, "profit": -10 },
+            { "threshold": 0,   "profit": -5 },
             #negativ win it takes the "profit" from the credit safe addtionaly to the money bet to create an even bigger loss
         ],
         "double": [
-            { "threshold": 5000, "profit": -2500 },
-            { "threshold": 1000, "profit": -1000 },
-            { "threshold": 500,  "profit": -500 },
-            { "threshold": 0,    "profit": -250 },
+            { "threshold": 5000, "profit": -25 },
+            { "threshold": 1000, "profit": -10 },
+            { "threshold": 500,  "profit": -5 },
+            { "threshold": 0,    "profit": -2 },
             #at the biggest money bet it takes the "profit" from the credit safe addtionaly to the money bet to create an even bigger loss
         ],
         "jackpot_reversed": [
              {"threshold": 0, "profit": 1000000000000000000}
         ],
         "single" : [
-            { "threshold": 5000, "profit": 100000 },
-            { "threshold": 1000, "profit": 50000 },
-            { "threshold": 500,  "profit": 10000 },
-            { "threshold": 0,    "profit": 5000 },
+            { "threshold": 5000, "profit": 10000 },
+            { "threshold": 1000, "profit": 5000 },
+            { "threshold": 500,  "profit": 1000 },
+            { "threshold": 0,    "profit": 500 },
         ]
     }
 }
