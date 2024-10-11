@@ -3,54 +3,13 @@
 import random
 import time
 import sys
-sys.path.insert(0, "/home/gregory/gregorys_VS_projects/Casino")
-from config import CONFIG
+from config import *
 
-game_mode = None
-profit_mode = None
-RESET = '\033[0m' 
-BOLD = '\033[1m'
-UNDERLINE = '\033[4m'
-BACKGROUNDCOLOR_LIGHTBLACK = '\033[48;5;235m'
-WARNING = '\033[93m'
-FAIL = '\033[91m'
-
-SPINNING_STEPS = 10
-CHANGING_SPEED = 0.1
 credit_safe = 0
-
-PROFIT_OUTPUT = {
-    "profit":[
-        {"threshold":1000000000,  "expression": "Astronomischer"},
-        {"threshold":100000000,  "expression": "Gigantischer"},
-        {"threshold":10000000,  "expression":"Unglaublicher"},
-        {"threshold":1000000,  "expression":"Legendärer"},
-        {"threshold":500000,  "expression":"Grandioser"},
-        {"threshold":250000,  "expression":"Extrem grosser"},
-        {"threshold":100000,  "expression":"Sehr grosser"},
-        {"threshold":50000,  "expression":"Grosser"},
-        {"threshold":10000,  "expression":"Mittelgrosser"},
-        {"threshold":5000,  "expression":"Kleiner"},
-        {"threshold":1000,  "expression":"Sehr kleiner"},
-        {"threshold":100,  "expression":"Extrem kleiner"},
-        {"threshold":0,  "expression":"Minimaler"}
-    ],
-    "loss":[
-        {"threshold":0,  "expression":"Minimaler"},
-        {"threshold":-100,  "expression":"Extrem kleiner"},
-        {"threshold":-1000,  "expression":"Sehr kleiner"},
-        {"threshold":-5000,  "expression":"Kleiner"},
-        {"threshold":-10000,  "expression":"Mittelgrosser"},
-        {"threshold":-50000,  "expression":"Grosser"},
-        {"threshold":-100000,  "expression":"Sehr grosser"},
-        {"threshold":-250000,  "expression":"Extrem grosser"},
-        {"threshold":-500000,  "expression":"Grandioser"},
-        {"threshold":-1000000,  "expression":"Legendärer"},
-        {"threshold":-10000000,  "expression":"Unglaublicher"},
-        {"threshold":-100000000,  "expression": "Gigantischer"},
-        {"threshold":-1000000000,  "expression": "Astronomischer"},
-    ]
-}
+def get_number_spinning_config ():
+    SPINNING_STEPS = 10
+    CHANGING_SPEED = 0.1
+    return SPINNING_STEPS, CHANGING_SPEED
 
 def calculate_profit(game_mode, profit_mode, money_bet):
     for confs in CONFIG[game_mode][profit_mode]:
@@ -59,6 +18,7 @@ def calculate_profit(game_mode, profit_mode, money_bet):
             return profit_calculated
 
 def randomize_numbers():
+    SPINNING_STEPS, CHANGING_SPEED = get_number_spinning_config()
     for _ in range(SPINNING_STEPS):
         sys.stdout.write(f"\r{random.randint(1, 9)} {random.randint(1, 9)} {random.randint(1, 9)}")
         sys.stdout.flush()
@@ -172,9 +132,9 @@ def save_score(credit_safe):
         try:
             with open(f"{savefile}", "w") as file: 
                 file.write(str(int(credit_safe)))
-            print("Der Punktestand wurde gespeichert.")
+            print(f"{WARNING}Der Punktestand wurde gespeichert.{RESET}")
         except Exception as error:
-            print(f"Fehler. Punktestand konnte nicht gespeichert werden: {error}")
+            print(f"{WARNING}Fehler. Punktestand konnte nicht gespeichert werden: {error}{RESET}")
             
     else:
         print("Punktestand wurde nicht gespeichert.")
@@ -188,11 +148,12 @@ def get_game_mode():
         else:
             print("Ungültiger Modus.")
         
-def get_input(prompt: str, options: list[str]) -> str:
+def get_input(question: str, options: list[str]) -> str:
+        prompt = f"{question} {' '.join([f'[{opt}]' for opt in options])}:   "
         eingabe_2 = input(prompt).lower()   
         if eingabe_2 not in options:
                 print(f"Ungültige Eingabe. Bitte schreibe {', '.join(options[:-1])} oder {options[-1]}.")
-                return get_input(prompt, options)
+                return get_input(question, options)
         return eingabe_2
             
 def get_profit_output(expression, profit_calculated, money_bet):
@@ -287,8 +248,7 @@ if __name__ == "__main__":
         starting_money_existence, credit_safe = add_starting_money(credit_safe, STARTING_MONEY)
 
         while True:
-            
-            intreposed_request = get_input(f"Willst du fortfahren, das Spiel beenden, deine GKcredits anschauen, deinen Punktestand Speichern oder den Shop besuchen? [weiter] [end] [points] [save] [shop] :   ", ["weiter", "end", "points", "save", "shop"]).lower()
+            intreposed_request = get_input("Willst du fortfahren, das Spiel beenden, deine GKcredits anschauen, deinen Punktestand Speichern \n oder den Shop besuchen?", ["weiter", "end", "points", "save", "shop"])
 
             if intreposed_request == "points":
                 print (f"Du hast {BOLD}{credit_safe:,.2f}{RESET} GKcredits.")

@@ -4,8 +4,12 @@ UNDERLINE = '\033[4m'
 BACKGROUNDCOLOR_LIGHTBLACK = '\033[48;5;235m'
 WARNING = '\033[93m'
 FAIL = '\033[91m'
+SPINNING_STEPS = 15
+CHANGING_SPEED = 0.1
 
 CONFIG = {
+    "SPINNING_STEPS": (15),
+    "CHANGING_SPEED": (0.1),
     "normal": {
         "STARTING_MONEY": (10000),
         "mode_welcome_message": (f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Hallo, du befindest dich im normalen Modus, verdiene dir GKcredits und werde reich.{RESET}"),
@@ -88,4 +92,37 @@ CONFIG = {
             { "threshold": 0,    "profit": 500 },
         ]
     }
+}
+
+PROFIT_OUTPUT = {
+    "profit":[
+        {"threshold":1000000000,  "expression": "Astronomischer"},
+        {"threshold":100000000,  "expression": "Gigantischer"},
+        {"threshold":10000000,  "expression":"Unglaublicher"},
+        {"threshold":1000000,  "expression":"Legendärer"},
+        {"threshold":500000,  "expression":"Grandioser"},
+        {"threshold":250000,  "expression":"Extrem grosser"},
+        {"threshold":100000,  "expression":"Sehr grosser"},
+        {"threshold":50000,  "expression":"Grosser"},
+        {"threshold":10000,  "expression":"Mittelgrosser"},
+        {"threshold":5000,  "expression":"Kleiner"},
+        {"threshold":1000,  "expression":"Sehr kleiner"},
+        {"threshold":100,  "expression":"Extrem kleiner"},
+        {"threshold":0,  "expression":"Minimaler"}
+    ],
+    "loss":[
+        {"threshold":0,  "expression":"Minimaler"},
+        {"threshold":-100,  "expression":"Extrem kleiner"},
+        {"threshold":-1000,  "expression":"Sehr kleiner"},
+        {"threshold":-5000,  "expression":"Kleiner"},
+        {"threshold":-10000,  "expression":"Mittelgrosser"},
+        {"threshold":-50000,  "expression":"Grosser"},
+        {"threshold":-100000,  "expression":"Sehr grosser"},
+        {"threshold":-250000,  "expression":"Extrem grosser"},
+        {"threshold":-500000,  "expression":"Grandioser"},
+        {"threshold":-1000000,  "expression":"Legendärer"},
+        {"threshold":-10000000,  "expression":"Unglaublicher"},
+        {"threshold":-100000000,  "expression": "Gigantischer"},
+        {"threshold":-1000000000,  "expression": "Astronomischer"},
+    ]
 }
