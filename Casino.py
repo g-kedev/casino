@@ -93,7 +93,7 @@ def show_balance(profit_calculated, balance):
 
 def prompt_yes_no(question):
     while True:
-        request = input(f"{question} [ja] [nein]   ")
+        request = get_input(f"{question}", ["ja", "nein"])
         if request == "ja":
             return True     
         elif request == "nein":
@@ -132,7 +132,7 @@ def save_score(credit_safe):
         try:
             with open(f"{savefile}", "w") as file: 
                 file.write(str(int(credit_safe)))
-            print(f"{WARNING}Der Punktestand wurde gespeichert.{RESET}")
+            print(f"Der Punktestand wurde gespeichert.")
         except Exception as error:
             print(f"{WARNING}Fehler. Punktestand konnte nicht gespeichert werden: {error}{RESET}")
             
@@ -267,6 +267,5 @@ if __name__ == "__main__":
 
             else: 
                 print("Ungültige Eingabe.")
-            #fortfahren, beenden
 
             #prompt credits
