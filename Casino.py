@@ -23,7 +23,6 @@ def randomize_numbers():
         sys.stdout.write(f"\r{random.randint(1, 9)} {random.randint(1, 9)} {random.randint(1, 9)}")
         sys.stdout.flush()
         time.sleep(CHANGING_SPEED)
-
     first_number = random.randint( 1, 9)
     second_number = random.randint( 1, 9)
     third_number = random.randint( 1, 9)
@@ -103,7 +102,6 @@ def loading_score():
             load_score = load_score_request.read().strip()
             credit_safe = int(load_score)
             print(f"Punktestand wurde erfolgreich geladen.")
-
     else:
         print("Punktestand wurde nicht geladen.")
         credit_safe = 0
@@ -115,10 +113,8 @@ def choosing_savefile(game_mode):
 def save_score(credit_safe):
     savefile = choosing_savefile(game_mode)
     safe_score = prompt_yes_no("Willst du deinen Punktestand speichern?") 
-
     if safe_score and credit_safe < 0:
         safe_score = prompt_yes_no("Du hast schulden, bist du sicher dass du deine GKcredits trotzdem speichern willst?")
-
     if safe_score:
         try:
             with open(f"{savefile}", "w") as file: 
@@ -126,7 +122,6 @@ def save_score(credit_safe):
             print(f"Der Punktestand wurde gespeichert.")
         except Exception as error:
             print(f"{WARNING}Fehler. Punktestand konnte nicht gespeichert werden: {error}{RESET}")
-            
     else:
         print("Punktestand wurde nicht gespeichert.")
 
@@ -168,7 +163,6 @@ def add_starting_money(credit_safe, STARTING_MONEY):
         credit_safe += float(STARTING_MONEY)
         print(f"Für den Anfang leihe ich dir {BOLD}{STARTING_MONEY}{RESET} GKcredits. Viel Erfolg!")
         starting_money_existence = False
-
     elif credit_safe > 0:
         print(f"Du hast {BOLD}{credit_safe}{RESET} GKcredits. Viel Erfolg!")
         starting_money_existence = True
@@ -181,11 +175,9 @@ def end_option(STARTING_MONEY, credit_safe):
             print(f"Du hast {BOLD}{credit_safe:,.2f}{RESET} GKcredits gewonnen.")
         elif credit_safe < 0:
             print(f"Du hast schulden im Wert von {BOLD}{credit_safe:,.2f}{RESET} GKcredits.")
-            
     elif starting_money_existence == True:
         if credit_safe >= 0:
             print(f"Du hast {BOLD}{credit_safe:,.2f}{RESET} GKcredits gewonnen.")
-
         elif credit_safe < 0:
             print(f"Du hast schulden im Wert von {BOLD}{credit_safe:,.2f}{RESET} GKcredits.")
         
@@ -196,64 +188,41 @@ def end_option(STARTING_MONEY, credit_safe):
 def start_slotmachine(credit_safe):
 
     money_bet = money_bet_request(credit_safe)
-
     credit_safe -= money_bet   
     print("Los gehts!")
-
     first_number, second_number, third_number = randomize_numbers()
-
     profit_mode = get_profit_mode(first_number, second_number, third_number)
-
     profit_calculated = calculate_profit(game_mode, profit_mode, money_bet)
-
     credit_safe += profit_calculated  
-
     balance = define_balance(profit_calculated)
-
     expression = show_balance(profit_calculated, balance)
-
     get_profit_output(expression, profit_calculated, money_bet)
-
     if credit_safe <= 0:
         print(f"Du hast {credit_safe} GKcredits, deswegen wird das Spiel beendet. Danke fürs Spielen!")
         sys.exit()
-
     return credit_safe
 
 if __name__ == "__main__":
 
     print(f"{BACKGROUNDCOLOR_LIGHTBLACK}{BOLD}Willkommen, zu meinem Spiel, indem du GKcredits erspielen kannst.{RESET}")
-
     game_mode = get_game_mode()
-
     credit_safe = loading_score()
-
     mode_welcome_message = get_mode_welcome_message(game_mode)
-
     print(f"{mode_welcome_message}")
-
     STARTING_MONEY = get_starting_money(game_mode)
-    
     starting_money_existence, credit_safe = add_starting_money(credit_safe, STARTING_MONEY)
-
     while True:
         intreposed_request = get_input("Willst du fortfahren, das Spiel beenden, deine GKcredits anschauen, deinen Punktestand Speichern \n oder den Shop besuchen?", ["weiter", "end", "points", "save", "shop"])
-
         if intreposed_request == "points":
             print (f"Du hast {BOLD}{credit_safe:,.2f}{RESET} GKcredits.")
-
         elif intreposed_request == "end":
             end_option(STARTING_MONEY, credit_safe)
-
         elif intreposed_request == "save": 
             save_score(credit_safe)
-
         elif intreposed_request == "weiter":
             credit_safe = start_slotmachine(credit_safe)
-
         elif intreposed_request == "shop":
             print("Der Shop ist im Moment noch in Bearbeitung.")
-
         else: 
             print("Ungültige Eingabe.")
 
