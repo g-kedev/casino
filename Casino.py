@@ -92,14 +92,8 @@ def show_balance(profit_calculated, balance):
             return confs["expression"]
 
 def prompt_yes_no(question):
-    while True:
         request = get_input(f"{question}", ["ja", "nein"])
-        if request == "ja":
-            return True     
-        elif request == "nein":
-            return False
-        print("Ungültige Eingabe.")
-
+        return request == "ja"
 
 def loading_score():
     load_score = prompt_yes_no("Willst du deinen letzten Punktestand laden?")
@@ -115,14 +109,11 @@ def loading_score():
         credit_safe = 0
     return credit_safe
 
-
 def choosing_savefile(game_mode):
     return CONFIG[game_mode]["savefile"]
 
 def save_score(credit_safe):
-
     savefile = choosing_savefile(game_mode)
-
     safe_score = prompt_yes_no("Willst du deinen Punktestand speichern?") 
 
     if safe_score and credit_safe < 0:
@@ -142,7 +133,7 @@ def save_score(credit_safe):
 def get_game_mode():
     game_modes = ["normal", "hardcore", "troll"]
     while True:
-        game_mode_selection = input("Willst du den Normalen-, den Hardcore-, oder den Trollmodus starten? \n [normal] [hardcore] [troll]   ").lower() 
+        game_mode_selection = get_input("Willst du den Normalen-, den Hardcore-, oder den Trollmodus starten?", ["normal", "hardcore", "troll"]).lower() 
         if game_mode_selection in game_modes:
             return game_mode_selection
         else:
@@ -235,37 +226,35 @@ if __name__ == "__main__":
 
     game_mode = get_game_mode()
 
+    credit_safe = loading_score()
+
+    mode_welcome_message = get_mode_welcome_message(game_mode)
+
+    print(f"{mode_welcome_message}")
+
+    STARTING_MONEY = get_starting_money(game_mode)
+    
+    starting_money_existence, credit_safe = add_starting_money(credit_safe, STARTING_MONEY)
+
     while True:
+        intreposed_request = get_input("Willst du fortfahren, das Spiel beenden, deine GKcredits anschauen, deinen Punktestand Speichern \n oder den Shop besuchen?", ["weiter", "end", "points", "save", "shop"])
 
-        credit_safe = loading_score()
+        if intreposed_request == "points":
+            print (f"Du hast {BOLD}{credit_safe:,.2f}{RESET} GKcredits.")
 
-        mode_welcome_message = get_mode_welcome_message(game_mode)
+        elif intreposed_request == "end":
+            end_option(STARTING_MONEY, credit_safe)
 
-        print(f"{mode_welcome_message}")
+        elif intreposed_request == "save": 
+            save_score(credit_safe)
 
-        STARTING_MONEY = get_starting_money(game_mode)
-        
-        starting_money_existence, credit_safe = add_starting_money(credit_safe, STARTING_MONEY)
+        elif intreposed_request == "weiter":
+            credit_safe = start_slotmachine(credit_safe)
 
-        while True:
-            intreposed_request = get_input("Willst du fortfahren, das Spiel beenden, deine GKcredits anschauen, deinen Punktestand Speichern \n oder den Shop besuchen?", ["weiter", "end", "points", "save", "shop"])
+        elif intreposed_request == "shop":
+            print("Der Shop ist im Moment noch in Bearbeitung.")
 
-            if intreposed_request == "points":
-                print (f"Du hast {BOLD}{credit_safe:,.2f}{RESET} GKcredits.")
+        else: 
+            print("Ungültige Eingabe.")
 
-            elif intreposed_request == "end":
-                end_option(STARTING_MONEY, credit_safe)
-
-            elif intreposed_request == "save": 
-                save_score(credit_safe)
-
-            elif intreposed_request == "weiter":
-                credit_safe = start_slotmachine(credit_safe)
-
-            elif intreposed_request == "shop":
-                print("Der Shop ist im Moment noch in Bearbeitung.")
-
-            else: 
-                print("Ungültige Eingabe.")
-
-            #prompt credits
+        #prompt credits
