@@ -7,10 +7,8 @@ from config import *
 
 credit_safe = 0
 def get_number_spinning_config ():
-    SPINNING_STEPS = 10
-    CHANGING_SPEED = 0.1
-    return SPINNING_STEPS, CHANGING_SPEED
-
+    return CONFIG["SPINNING_STEPS"], CONFIG["CHANGING_SPEED"]
+    
 def calculate_profit(game_mode, profit_mode, money_bet):
     for confs in CONFIG[game_mode][profit_mode]:
         if money_bet >= confs["threshold"]:
