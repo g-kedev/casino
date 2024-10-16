@@ -4,15 +4,14 @@ UNDERLINE = '\033[4m'
 BACKGROUNDCOLOR_LIGHTBLACK = '\033[48;5;235m'
 WARNING = '\033[93m'
 FAIL = '\033[91m'
-SPINNING_STEPS = 15
-CHANGING_SPEED = 0.1
 
-CONFIG = {
-    "SPINNING_STEPS": (15),
-    "CHANGING_SPEED": (0.1),
+CONFIG = {   
+    "SPINNING_STEPS": 10,
+    "CHANGING_SPEED": 0.1,
     "normal": {
-        "STARTING_MONEY": (10000),
-        "mode_welcome_message": (f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Hallo, du befindest dich im normalen Modus, verdiene dir GKcredits und werde reich.{RESET}"),
+        "items" : [],
+        "STARTING_MONEY": 10000,
+        "mode_welcome_message": f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Hallo, du befindest dich im normalen Modus, verdiene dir GKcredits und werde reich.{RESET}",
         "savefile": "punktestand_normal.txt", 
          "jackpot": [
               {"threshold" : 0, "profit": 1000000000000000000}
@@ -34,8 +33,9 @@ CONFIG = {
         ]
     },
     "hardcore": {
-        "STARTING_MONEY": (100000),
-        "mode_welcome_message": (f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Willkommen zum {FAIL}hardcore Modus.{RESET}{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK} Gewinne viel oder verliere alles!{RESET}"),
+        "items": [],
+        "STARTING_MONEY": 100000,
+        "mode_welcome_message": f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Willkommen zum {FAIL}hardcore Modus.{RESET}{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK} Gewinne viel oder verliere alles!{RESET}",
         "savefile": "punktestand_hardcore.txt", 
          "jackpot": [
               {"threshold" : 0, "profit": 1000000000000000000}
@@ -61,8 +61,9 @@ CONFIG = {
         ],
     },
     "troll": {
-        "STARTING_MONEY": (2000),
-        "mode_welcome_message": (f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Du befindest dich im troll Modus, desto weniger glück du hast, \ndesto mehr gewinnst du.{RESET}"),
+        "items": [], 
+        "STARTING_MONEY": 2000,
+        "mode_welcome_message": f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Du befindest dich im troll Modus, desto weniger glück du hast, \ndesto mehr gewinnst du.{RESET}",
         "savefile": "punktestand_troll.txt", 
          "jackpot_negativ": [
               {"threshold" : 0, "profit": -1000000000000000}
