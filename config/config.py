@@ -10,9 +10,9 @@ CONFIG = {
     "CHANGING_SPEED": 0.1,
     "normal": {
         "items" : [],
+        "items_bought" : [],
         "STARTING_MONEY": 10000,
         "mode_welcome_message": f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Hallo, du befindest dich im normalen Modus, verdiene dir GKcredits und werde reich.{RESET}",
-        "savefile": "punktestand_normal.txt", 
          "jackpot": [
               {"threshold" : 0, "profit": 1000000000000000000}
          ],
@@ -34,9 +34,9 @@ CONFIG = {
     },
     "hardcore": {
         "items": [],
+        "items_bought": [],
         "STARTING_MONEY": 100000,
         "mode_welcome_message": f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Willkommen zum {FAIL}hardcore Modus.{RESET}{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK} Gewinne viel oder verliere alles!{RESET}",
-        "savefile": "punktestand_hardcore.txt", 
          "jackpot": [
               {"threshold" : 0, "profit": 1000000000000000000}
          ],
@@ -62,9 +62,9 @@ CONFIG = {
     },
     "troll": {
         "items": [], 
+        "items_bought": [],
         "STARTING_MONEY": 2000,
         "mode_welcome_message": f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Du befindest dich im troll Modus, desto weniger glück du hast, \ndesto mehr gewinnst du.{RESET}",
-        "savefile": "punktestand_troll.txt", 
          "jackpot_negativ": [
               {"threshold" : 0, "profit": -1000000000000000}
               #negativ win it takes the "profit" from the credit safe addtionaly to the money bet to create an even bigger loss
@@ -127,3 +127,5 @@ PROFIT_OUTPUT = {
         {"threshold":-1000000000,  "expression": "Astronomischer"},
     ]
 }
+
+items_normal = []
