@@ -1,5 +1,5 @@
-from config.config import *
-from input.input import money_bet_request, get_multiplicator_use_request
+from config.config import CONFIG
+from input.input import money_bet_request  # get_multiplicator_use_request
 from core.profit import (
     calculate_profit,
     define_balance,
@@ -16,9 +16,9 @@ def start_slotmachine(
     credit_safe, game_mode, three_time_multiplicator_uses, items_normal
 ):
     money_bet = money_bet_request(credit_safe)
-    three_time_multiplicator_state = get_multiplicator_use_request(
-        three_time_multiplicator_uses
-    )
+    # three_time_multiplicator_state = get_multiplicator_use_request(
+    #    three_time_multiplicator_uses
+    # )
     credit_safe -= money_bet
     print("Los gehts!")
     first_number, second_number, third_number = randomize_numbers(CONFIG)
@@ -27,8 +27,6 @@ def start_slotmachine(
     credit_safe = add_profit(
         credit_safe,
         profit_calculated,
-        three_time_multiplicator_state,
-        three_time_multiplicator_uses,
         items_normal,
     )
     balance = define_balance(profit_calculated)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from config.config import *
+from config.config import BACKGROUNDCOLOR_LIGHTBLACK, BOLD, RESET, items_normal
 from core.game import (
     end_option,
     get_starting_money,
@@ -10,7 +10,6 @@ from core.game import (
 from core.slotmachine import start_slotmachine
 from input.input import get_input
 from input.save_load import save_score, loading_score
-from score_files import *
 from shop.shop import casino_shop
 
 three_time_multiplicator_uses = 0
@@ -41,7 +40,9 @@ if __name__ == "__main__":
                 credit_safe, game_mode, three_time_multiplicator_uses, items_normal
             )
         elif intreposed_request == "shop":
-            credit_safe, items_normal, items_bought = casino_shop(credit_safe)
+            credit_safe, items_normal, items_bought, three_time_multiplicator_uses = (
+                casino_shop(credit_safe)
+            )
         else:
             print("Ungültige Eingabe.")
 

@@ -1,4 +1,4 @@
-from config.config import *
+from config.config import BOLD, RESET, CONFIG
 from input.input import get_input
 from input.save_load import save_score
 import sys

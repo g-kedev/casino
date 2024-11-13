@@ -1,4 +1,4 @@
-from config.config import *
+from config.config import BOLD, RESET
 
 
 def prompt_yes_no(question):
@@ -30,15 +30,15 @@ def money_bet_request(credit_safe):
                     f"Du hast nicht genug GKcredits. Du hast {BOLD}{credit_safe:,.2f}{RESET} GKcredits"
                 )
             elif money_bet <= 0:
-                print(f" Der Einsatz muss grösser als '0' sein")
+                print("Der Einsatz muss grösser als '0' sein")
             else:
                 return money_bet
         except ValueError:
             print("Gib eine Zahl ein.")
 
 
-def get_multiplicator_use_request(three_time_multiplicator_uses):
-    if "3-facher geld multiplikator" in [i.item_name for i in items_normal]:
-        return prompt_yes_no(
-            f"Willst du deinen Geld multiplikator benutzen du hast noch {three_time_multiplicator_uses} übrig."
-        )
+# def get_multiplicator_use_request(three_time_multiplicator_uses):
+#    if "3-facher Geld multiplikator" in [i.item_name for i in items_normal]:
+#        return prompt_yes_no(
+#            f"Willst du deinen Geld multiplikator benutzen du hast noch {three_time_multiplicator_uses} übrig."
+#        )

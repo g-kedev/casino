@@ -1,4 +1,4 @@
-from config.config import *
+from config.config import BOLD, RESET, CONFIG, PROFIT_OUTPUT
 
 
 def get_profit_output(expression, profit_calculated, money_bet):
@@ -36,12 +36,10 @@ def show_balance(profit_calculated, balance):
 def add_profit(
     credit_safe,
     profit_calculated,
-    three_time_multiplicator_state,
-    three_time_multiplicator_uses,
     items_normal,
 ):
     for i in items_normal:
         profit_calculated = i.manipulate_profit(profit_calculated)
-    items_normal = [i for i in items_normal if not i.consumable]
+    # items_normal = [i for i in items_normal if not i.consumable]
     credit_safe += profit_calculated
     return credit_safe

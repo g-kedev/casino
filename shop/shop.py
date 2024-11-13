@@ -1,4 +1,4 @@
-from config.config import *
+from config.config import BOLD, BACKGROUNDCOLOR_LIGHTBLACK, RESET, items_normal
 import time
 
 items_bought = []
@@ -25,17 +25,18 @@ class GoldenStatueItem(Item):
 
 
 # not in use yet
-class ThreeTimesMultiplierItem(Item):
-    consumable = False
-    counter = 3
+# class ThreeTimesMultiplierItem(Item):
+#    consumable = False
+#    counter = 3
 
-    def manipulate_profit(self, profit, three_times_multiplier_status):
-        if three_times_multiplier_status == "active":
-            if counter >= 1:
-                counter -= 1
-                if counter == 0:
-                    consumable = True
-        return profit * 3 if profit >= 0 else profit
+
+#    def manipulate_profit(self, profit, three_times_multiplier_status, counter):
+#         if three_times_multiplier_status:
+#            if counter >= 1:
+#                counter -= 1
+#                if counter == 0:
+#                    consumable = True
+#        return profit * 3 if profit >= 0 else profit, counter
 
 
 def casino_shop(credit_safe):
@@ -78,7 +79,7 @@ def casino_shop(credit_safe):
                 break
         if offer == "leave":
             break
-        elif selected_item != None:
+        elif selected_item is not None:
             if selected_item.item_name in items_bought:
                 print(
                     f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}{selected_item.item_name}{RESET} wurde schon gekauft."
@@ -104,4 +105,4 @@ def casino_shop(credit_safe):
         else:
             print(f"{BOLD}Ungültiges Item.{RESET}")
         time.sleep(2.5)
-    return credit_safe, items_normal, items_bought
+    return credit_safe, items_normal, items_bought, three_time_multiplicator_uses
