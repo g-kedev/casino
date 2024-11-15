@@ -1,0 +1,22 @@
+image: python:3.12
+before_script:
+  - pip install poetry
+  - poetry install
+
+workflow:
+  rules: 
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == 'master'
+
+stages:
+  - check
+  - format
+
+ruff check:
+  stage: check
+  script: poetry run ruff check
+
+ruff format:
+  stage: format
+  script: poetry run ruff format
