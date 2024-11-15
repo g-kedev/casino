@@ -19,4 +19,4 @@ ruff check:
 
 ruff format:
   stage: format
-  script: poetry run ruff format
+  script: poetry run ruff format --check
