@@ -1,5 +1,5 @@
 from config.config import BOLD, RESET, CONFIG, BACKGROUNDCOLOR_LIGHTBLACK
-from input.input import get_input
+from input.input import get_input, prompt_yes_no
 from input.save_load import save_score
 import sys
 import pwd
@@ -81,3 +81,14 @@ def welcome_to_game_message(get_username):
     print(
         f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Hallo {username}{RESET}, Willkommen zu meinem Spiel, indem du GKcredits verdienen kannst."
     )
+
+
+def admin_mode_request():
+    username = get_username()
+    if username == "Gregory":
+        admin_mode_activation = prompt_yes_no("Willst du in den Admin modus gehen?")
+        if admin_mode_activation:
+            credit_safe = 1000000000000000000000
+        else:
+            credit_safe = 0
+        return credit_safe, admin_mode_activation

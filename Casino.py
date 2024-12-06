@@ -7,6 +7,7 @@ from core.game import (
     get_mode_welcome_message,
     get_game_mode,
     welcome_to_game_message,
+    admin_mode_request,
 )
 from core.slotmachine import start_slotmachine
 from input.input import get_input
@@ -18,8 +19,10 @@ three_time_multiplicator_uses = 0
 
 if __name__ == "__main__":
     welcome_to_game_message(get_username)
+    credit_safe, admin_mode_activation = admin_mode_request()
     game_mode = get_game_mode()
-    credit_safe = loading_score(game_mode)
+    if not admin_mode_request:
+        credit_safe = loading_score(game_mode)
     mode_welcome_message = get_mode_welcome_message(game_mode)
     print(f"{mode_welcome_message}")
     STARTING_MONEY = get_starting_money(game_mode)
