@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casino Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+</head>
+<style>
+    .starting_buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+        justify-content: center;
+        margin-top: 170px;
+
+    }
+
+    .title {
+        text-align: center;
+        margin-top: 50px;
+        font-size: 5vw;
+        color: #DDA520;
+        font-family: 'Arial', serif;
+        margin-top: 100px;
+    }
+
+    .default-buttons {
+        width: 350px;
+        height: 100px;
+        font-size: 2vw;
+    }
+</style>
+
+<body>
+        <h1 class="title">GK Casino Game</h1>
+    <div class="starting_buttons">
+        <a href="/game" class="default-buttons">Start Game</a>
+        <a href="/options" class="default-buttons">Options</a>
+        <a href="/end_game" class="default-buttons">End Game</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+body {
+    background-color: #2C2C2C;
+    color: white;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.default-buttons {
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: Marvel;
+    font-size: 20pt;
+    min-width: 200px;
+    width: auto;
+    height: auto;
+    min-height: 45px;
+    position: relative;
+    border: solid #777 2px;
+    color: #777;
+    z-index: 1;
+    transition: all 0.5s ease-in-out;
+    border-radius: 5px;
+    background: transparent;
+    padding: 0 15px;
+}
+
+.default-buttons span {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 5px 0;
+    transition: 0.5s ease-in-out;
+}
+
+.default-buttons:before, .default-buttons:after {
+position: absolute;
+content: "";
+right: 0;
+bottom: 0;
+background: red;
+transition: all 0.5s ease-in-out;
+}
+
+.default-buttons:before {
+height: 0%;
+width: 2px;
+top: 50%;
+}
+
+.default-buttons:after {
+width: 0%;
+height: 2px;
+left: 50%;
+}
+
+.default-buttons:hover:before {
+height: 100%;
+top: 0%;
+background: red;
+}
+
+.default-buttons:hover:after {
+width: 100%;
+left: 0%;
+background: red;
+}
+
+.default-buttons:hover {
+background: transparent;
+border-color: transparent;
+}
+
+.default-buttons span:hover {
+color: red;
+}
+
+.default-buttons span:before, .default-buttons span:after {
+position: absolute;
+content: "";
+left: 0;
+top: 0;
+background: #333;
+transition: all 0.5s ease-in-out;
+}
+
+.default-buttons span:before {
+width: 2px;
+height: 0%;
+top: 50%;
+}
+
+.default-buttons span:after {
+height: 2px;
+width: 0%;
+left: 50%;
+}
+
+.default-buttons span:hover:before {
+height: 41px;
+top: 0%;
+background: red;
+}
+
+.default-buttons span:hover:after {
+width: 100%;
+left: 0%; 
+background: red;
+}
+
+.default-buttons:active {
+background-color: #00a7fc;
+border-color: #00a7fc;
+}
+
+.default-buttons:active:before, .default-buttons:active:after {
+background-color: #00a7fc;
+}
+
+.default-buttons span:active {
+color: #333;
+}
+
+.default-buttons span:active:before, .default-buttons span:active:after {
+background-color: #00a7fc;
+}
+
+.default-buttons:focus {
+outline: none
+}
