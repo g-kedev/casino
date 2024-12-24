@@ -1,6 +1,6 @@
 body {
     background-color: #2C2C2C;
-    color: white;
+    color: #777;
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
@@ -131,4 +131,15 @@ background-color: #00a7fc;
 
 .default-buttons:focus {
 outline: none
+}
+
+.display_credits{
+    position: fixed;
+    top: 10px;
+    left: 7px;
+    width: auto;
+    border: 2px solid #777;
+    font-size: 25px;
+    padding: 7px 3px;
+    color: #777;
 }

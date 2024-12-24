@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for, session
+from flask import Flask, render_template, redirect, url_for, session, request
 import random
 
 app = Flask(__name__)
@@ -36,13 +36,46 @@ def reset_credits():
 
 @app.route("/random_numbers")
 def random_numbers():
-    first_number = random.randint(1, 9)
-    second_number = random.randint(1, 9)
-    third_number = random.randint(1, 9)
-    def get_equal_numbers(numbers):
-        return all(x == numbers[0] for x in numbers)
-    return render_template("random_numbers.html", first_number=first_number, second_number=second_number, third_number=third_number)
+    return render_template("random_numbers.html", first_number=session["first_number"], second_number=session["second_number"], third_number=session["third_number"], credit_safe=session["credit_safe"])
 
+@app.route("/place_bet")
+def place_bet():
+    return render_template("place_bet.html", credit_safe=session["credit_safe"])
+
+@app.route("/validate_bet", methods=["POST"])
+def validate_bet():
+    try:
+        session["money_bet"] = int(request.form["money_bet"])
+        if session["money_bet"] <= 0 or session["money_bet"] > session["credit_safe"]:
+            return render_template("non_valid_bet.html", credit_safe=session["credit_safe"])
+        else:
+            session["credit_safe"] -= session["money_bet"]
+            session["first_number"] = random.randint(1, 9)
+            session["second_number"] = random.randint(1, 9)
+            session["third_number"] = random.randint(1, 9)
+            return redirect(url_for("random_numbers"))
+    except ValueError:
+        return render_template("non_valid_bet.html", credit_safe=session["credit_safe"])
+
+@app.route("/non_valid_bet", methods=["POST"])
+def non_valid_bet():
+    try:
+        session["money_bet"] = int(request.form["money_bet"])
+        if session["money_bet"] <= 0 or session["money_bet"] > session["credit_safe"]:
+            return render_template("non_valid_bet.html", credit_safe=session["credit_safe"])
+        else:
+            session["credit_safe"] -= session["money_bet"]
+            return render_template("random_numbers.html", credit_safe=session["credit_safe"], money_bet=session["money_bet"])
+    except ValueError:
+        return render_template("non_valid_bet.html", credit_safe=session["credit_safe"])
+
+@app.route("/credits")
+def credits():
+    return render_template("credits.html")
+
+@app.route("/options")
+def options():
+    return render_template("options.html")
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=8080)
