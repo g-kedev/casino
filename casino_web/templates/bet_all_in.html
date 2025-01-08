@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Place-bet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='coin_2.ico')}}" type="image/x-icon">
+    <style>
+        .bet_input_box{
+            margin-left: 800px;
+            height: 35px;
+            width: 275px;
+            font-size: 25px;
+            padding: 5px;
+            background-color: #333;
+            border-color: #777;
+            color: #777;
+        } 
+
+        .continue-button {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+        }
+        .all_in_button{
+            height: 25px;
+            width: 137.5px;
+            text-align: center;
+            font-size: 25px;
+        }
+        .half_in_button {
+            height: 25px;
+            width: 137.5px;
+            text-align: center;
+            font-size: 25px;
+            margin-left: 5px;
+        }
+        .all_half_in_buttons {
+            margin-left: 800px;
+            margin-top: 7px;
+        }
+        .title{
+            color: #DDA520;
+            font-size: 65px;  
+            margin-left: 800px;   
+            margin-top: 275px;       
+        }
+        .back-button{
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            width: auto;
+        }
+
+    </style>
+</head>
+<body>
+<form action="/validate_bet" method="post">
+<div>
+   <p class="title">Your Bet:</p>
+   <input class="bet_input_box" name="money_bet" id="money_bet" placeholder="0" value="{{ credit_safe }}">
+   <input type="submit" class="default-buttons continue-button" value="Continue">
+   <div class="all_half_in_buttons">
+    <a href="/bet_all_in" class="default-buttons all_in_button">All in</a>
+    <a href="/bet_half_in" class="default-buttons half_in_button">Half in</a>
+   </div>
+<p class="display_credits">Balance: {{ credit_safe }} GKcredits</p>
+<a href="/game" class="default-buttons back-button">Back</a>
+</div>
+</form>
+</body>
+</html>

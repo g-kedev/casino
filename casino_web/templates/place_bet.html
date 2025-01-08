@@ -5,41 +5,69 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Place-bet</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='coin_2.ico')}}" type="image/x-icon">
     <style>
-        .default-buttons {
+        .bet_input_box{
+            margin-left: 800px;
+            height: 35px;
+            width: 275px;
+            font-size: 25px;
+            padding: 5px;
+            background-color: #333;
+            border-color: #777;
+            color: #777;
+        } 
+
+        .continue-button {
             position: fixed;
             bottom: 25px;
             right: 25px;
         }
-        .place_bet_container {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            margin-top: 275px;
+        .all_in_button{
+            height: 25px;
+            width: 137.5px;
+            text-align: center;
+            font-size: 25px;
         }
-        .money_bet_box {
-            padding: 13px;
-            border: 2px solid #777;
-            border-radius: 10px;
-            font-size: 30px;
+        .half_in_button {
+            height: 25px;
+            width: 137.5px;
+            text-align: center;
+            font-size: 25px;
+            margin-left: 5px;
+        }
+        .all_half_in_buttons {
+            margin-left: 800px;
+            margin-top: 7px;
+        }
+        .title{
             color: #DDA520;
-            background-color: #2C2C2C;
+            font-size: 65px;  
+            margin-left: 800px;   
+            margin-top: 275px;       
         }
-        .place_bet_text {
-            font-size: 75px;
-            color: #DDA520;
+        .back-button{
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            width: auto;
         }
+
     </style>
 </head>
 <body>
 <form action="/validate_bet" method="post">
-<div class="place_bet_container">
-    <p class="place_bet_text">How much do you want to bet?</p>
-    <input name="money_bet" class="money_bet_box" placeholder="0">
-    <input type="submit" value="Continue" class="default-buttons">
+<div>
+   <p class="title">Your Bet:</p>
+   <input class="bet_input_box" name="money_bet" id="money_bet" placeholder="0">
+   <input type="submit" class="default-buttons continue-button" value="Continue">
+   <div class="all_half_in_buttons">
+    <a href="/bet_all_in" class="default-buttons all_in_button">All in</a>
+    <a href="/bet_half_in" class="default-buttons half_in_button">Half in</a>
+   </div>
+<p class="display_credits">Balance: {{ credit_safe }} GKcredits</p>
+<a href="/game" class="default-buttons back-button">Back</a>
 </div>
-<p class="display_credits">Balance: {{ credit_safe }}</p>
 </form>
 </body>
 </html>

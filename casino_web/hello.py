@@ -1,8 +1,13 @@
 from flask import Flask, render_template, redirect, url_for, session, request
+from dotenv import load_dotenv
 import random
+import os
+
+load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = '9)y@+3Yc^[qc&qR'
+SECRET_KEY = os.getenv("SECRET_KEY")
+app.config['SECRET_KEY'] = SECRET_KEY
 
 @app.route("/")
 def hello_world():
@@ -76,6 +81,17 @@ def credits():
 @app.route("/options")
 def options():
     return render_template("options.html")
+
+@app.route("/bet_all_in")
+def all_in():
+    return render_template("bet_all_in.html", credit_safe=session["credit_safe"])
+
+@app.route("/bet_half_in")
+def half_in():
+    session["half_credit_safe"] = session["credit_safe"] / 2
+    half_credit_safe = session["half_credit_safe"]
+    half_credit_safe = f"{half_credit_safe:.0f}"
+    return render_template("bet_half_in.html", credit_safe=session["credit_safe"], half_credit_safe=half_credit_safe)
 
 if __name__ == "__main__":
     app.run(debug=True, port=8080)
