@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Game Mode</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+    <style>
+        body{
+            height: 100%
+        }
+        .all_elements{
+            display: flex;
+            flex-direction: column;
+        }
+        .title{
+            text-align: center;
+            font-size: 4vw;
+            color: #DAA520;
+            margin-top: 9vw;
+        }
+        .all_buttons{
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            top: 17vw;
+            left: 42vw;
+            text-align: center;
+            gap: 8px;
+        }
+        .default-buttons {
+            font-size: 2.3vw;
+        }
+        .hardcore-button:hover{
+            animation: fire 1.5s alternate infinite;
+            color: white;
+        }
+        .troll-button:hover{
+            animation: rotate 0.4s linear infinite;
+        }
+        /* KEY */
+        #hardcore-button-id:hover ~ #bg{
+            background: red;
+        }
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        @keyframes fire {
+            from {
+                background-color: #8B0000;
+            }
+            to {
+                background-color: #FF0000;
+            }
+            to {
+                background-color: #FF4500;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="all_elements">
+   <p class="title">Choose a Game mode</p>
+   <form method="POST" action="/game">
+   <div class="all_buttons">
+    <button type="submit" class="default-buttons" name="normal-button">normal</button>
+    <button type="submit" class="default-buttons hardcore-button" name="hardcore-button" id="hardcore-button-id">hardcore</button>
+    <button type="submit" class="default-buttons troll-button" name="troll-button">troll</button>
+   </div>
+   </form>
+</div>
+</body>
+</html>

@@ -135,11 +135,28 @@ outline: none
 
 .display_credits{
     position: fixed;
-    top: 10px;
-    left: 7px;
+    top: 0.35vw;
+    left: 0.35vw;
     width: auto;
     border: 2px solid #777;
-    font-size: 25px;
+    font-size: 1vw;
     padding: 7px 3px;
     color: #777;
+}
+.continue-button {
+    position: fixed;
+    bottom: 0.85vw;
+    right: 0.75vw;
+}
+
+.back-button{
+    position: fixed;
+    bottom: 0.85vw;
+    left: 0.75vw;
+    width: auto;
+}
+
+@font-face {
+    font-family: 'DarkMode';
+    src: url('static/DarkModeFont.ttf');
 }

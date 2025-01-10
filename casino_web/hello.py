@@ -1,7 +1,9 @@
 from flask import Flask, render_template, redirect, url_for, session, request
 from dotenv import load_dotenv
+from static.config import CONFIG, PROFIT_OUTPUT
 import random
 import os
+import math
 
 load_dotenv()
 
@@ -9,39 +11,57 @@ app = Flask(__name__)
 SECRET_KEY = os.getenv("SECRET_KEY")
 app.config['SECRET_KEY'] = SECRET_KEY
 
+game_mode = None
+career_profit = 0
+career_spins = 0
+
 @app.route("/")
 def hello_world():
     return render_template("main.html")
 
-@app.route("/game")
-def game_screen():
+@app.route("/game", methods=["POST", "GET"])
+def game():
+    global game_mode
     if "credit_safe" not in session:
-        session["credit_safe"] = 1000
-    return render_template("game.html", credit_safe=session["credit_safe"])
+         session["credit_safe"] = 1000
+
+    if request.method == "POST":
+        if "continue-button" in request.form:
+            return redirect(url_for("game"))
+
+        if 'normal-button' in request.form:
+            game_mode = "normal"
+
+        elif 'hardcore-button' in request.form:
+            game_mode = "hardcore"
+
+        elif 'troll-button' in request.form:
+            game_mode = "troll"
+    return render_template("game.html", credit_safe=session["credit_safe"], game_mode = game_mode)
 
 @app.route("/increase")
 def increase_credits():
     session["credit_safe"] += 100
-    return redirect(url_for("game_screen"))
+    return render_template("game.html", credit_safe=session["credit_safe"])
 
 @app.route("/decrease")
 def decrease_credits():
     session["credit_safe"] -= 100
-    return redirect(url_for("game_screen"))
+    return render_template("game.html", credit_safe=session["credit_safe"])
 
 @app.route("/big_increase")
 def big_increase_credits():
     session["credit_safe"] += 10000000000000000000000000000000000
-    return redirect(url_for("game_screen"))
+    return render_template("/game.html", credit_safe=session["credit_safe"])
 
 @app.route("/reset")
 def reset_credits():
     session["credit_safe"] = 0
-    return redirect(url_for("game_screen"))
+    return render_template("game.html", credit_safe=session["credit_safe"])
 
 @app.route("/random_numbers")
 def random_numbers():
-    return render_template("random_numbers.html", first_number=session["first_number"], second_number=session["second_number"], third_number=session["third_number"], credit_safe=session["credit_safe"])
+    return render_template("random_numbers.html", first_number=session["first_number"], second_number=session["second_number"], third_number=session["third_number"], credit_safe=session["credit_safe"], balance=session["balance"], effectiv_profit=session["effectiv_profit"], balance_expression = session["balance_expression"], balance_amount = session["balance_amount"], expression = session["expression"], balance_expression_2 = session["balance_expression_2"])
 
 @app.route("/place_bet")
 def place_bet():
@@ -54,11 +74,7 @@ def validate_bet():
         if session["money_bet"] <= 0 or session["money_bet"] > session["credit_safe"]:
             return render_template("non_valid_bet.html", credit_safe=session["credit_safe"])
         else:
-            session["credit_safe"] -= session["money_bet"]
-            session["first_number"] = random.randint(1, 9)
-            session["second_number"] = random.randint(1, 9)
-            session["third_number"] = random.randint(1, 9)
-            return redirect(url_for("random_numbers"))
+            return redirect(url_for("calculate_profit"))
     except ValueError:
         return render_template("non_valid_bet.html", credit_safe=session["credit_safe"])
 
@@ -84,7 +100,9 @@ def options():
 
 @app.route("/bet_all_in")
 def all_in():
-    return render_template("bet_all_in.html", credit_safe=session["credit_safe"])
+    credit_safe = session["credit_safe"]
+    all_in_bet = math.floor(credit_safe)
+    return render_template("bet_all_in.html", credit_safe_bet=all_in_bet, credit_safe=session["credit_safe"])
 
 @app.route("/bet_half_in")
 def half_in():
@@ -92,6 +110,65 @@ def half_in():
     half_credit_safe = session["half_credit_safe"]
     half_credit_safe = f"{half_credit_safe:.0f}"
     return render_template("bet_half_in.html", credit_safe=session["credit_safe"], half_credit_safe=half_credit_safe)
+
+@app.route("/game_mode")
+def choose_game_mode():
+    return render_template("game_mode.html")
+
+@app.route("/calculate_profit")
+def calculate_profit():
+    global game_mode
+    global career_spins
+    global career_profit
+    session["credit_safe"] -= session["money_bet"]
+    first_number = session["first_number"] = random.randint(1, 9)
+    second_number = session["second_number"] = random.randint(1, 9)
+    third_number = session["third_number"] = random.randint(1, 9)
+    numbers = [first_number, second_number, third_number]
+    if all(x == numbers[0] for x in numbers):
+            profit_mode = "triple"
+    elif (
+            first_number == second_number
+            or first_number == third_number
+            or second_number == third_number
+        ):
+            profit_mode = "double"
+    else:
+            profit_mode = "single"
+    for confs in CONFIG[game_mode][profit_mode]:
+        if session["money_bet"] >= confs["threshold"]:
+                session["profit_calculated"] = session["money_bet"] * confs["profit"]
+                session["profit_calculated"] = round(session["profit_calculated"], 2)
+                career_profit += session["profit_calculated"]
+                career_spins += 1
+                session["credit_safe"] += session["profit_calculated"]
+                session["effectiv_profit"] = session["profit_calculated"] - session["money_bet"]
+                if session["effectiv_profit"] >= 0:
+                    session["balance"] = "profit"
+                    session["balance_expression"] = "Win"
+                    session["balance_expression_2"] = "Won"
+                    session["balance_amount"] = session["effectiv_profit"]
+                else:
+                    session["balance"] = "loss"
+                    session["balance_expression"] = "Loss"
+                    session["balance_expression_2"] = "Lost"
+                    session["balance_amount"] = session["effectiv_profit"] * -1
+
+                balance_amount = session["balance_amount"]
+                balance_amount = round(balance_amount, 2)
+                balance = session["balance"]
+                for confs in PROFIT_OUTPUT[balance]:
+                    if session["effectiv_profit"] >= confs["threshold"]:
+                        session["expression"] = confs["expression"]
+                        break
+                return redirect(url_for("random_numbers"))
+
+
+@app.route("/career_stats")
+def career_stats():
+    global career_profit
+    global career_spins
+    return render_template("career_stats.html", career_spins=career_spins, career_profit = career_profit)
 
 if __name__ == "__main__":
     app.run(debug=True, port=8080)

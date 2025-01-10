@@ -8,35 +8,26 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='coin_2.ico')}}" type="image/x-icon">
     <style>
-        .display_credit{
-            position: fixed;
-            top: 10px;
-            left: 7px;
-            width: auto;
-            border: 2px solid #777;
-            font-size: 25px;
-            padding: 7px 3px;
-            color: #777;
-        }
-
         .options_container{
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            margin-top: 275px;
-            padding: 15px;
+            margin-top: 11vw;
+            padding: 0.5vw;
+            gap: 5px;
         }
     </style>
 </head>
 <body>
-<p class="display_credit">Balance: {{ credit_safe }} GKcredits</p> 
+<p class="display_credits">Balance: {{ credit_safe }} GKcredits</p> 
 <div class="options_container">
     <a href="{{ url_for('big_increase_credits') }}"><button class="default-buttons">+10000000000000000000000000000000000 GKcredits</button></a>
     <a href="{{ url_for('increase_credits') }}"><button class="default-buttons">+100 GKcredits</button></a>
     <a href="{{ url_for('decrease_credits') }}"><button class="default-buttons">-100 GKcredits</button></a>
     <a href="{{ url_for('place_bet') }}"><button class="default-buttons">Gamble</button></a>
     <a href="{{ url_for('reset_credits') }}"><button class="default-buttons">Reset Balance</button></a>
+    <a href="{{ url_for('career_stats') }}"><button class="default-buttons">Career Stats</button></a>
 </div>
 </body>
 </html>
