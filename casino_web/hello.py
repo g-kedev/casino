@@ -1,9 +1,11 @@
-from flask import Flask, render_template, redirect, url_for, session, request
+from flask import Flask, render_template, redirect, url_for, session, request, g
 from dotenv import load_dotenv
 from static.config import CONFIG, PROFIT_OUTPUT
 import random
 import os
 import math
+import sqlite3
+import re
 
 load_dotenv()
 
@@ -11,33 +13,16 @@ app = Flask(__name__)
 SECRET_KEY = os.getenv("SECRET_KEY")
 app.config['SECRET_KEY'] = SECRET_KEY
 
-game_mode = None
-career_profit = 0
-career_spins = 0
-
 @app.route("/")
 def hello_world():
     return render_template("main.html")
 
 @app.route("/game", methods=["POST", "GET"])
 def game():
-    global game_mode
     if "credit_safe" not in session:
          session["credit_safe"] = 1000
 
-    if request.method == "POST":
-        if "continue-button" in request.form:
-            return redirect(url_for("game"))
-
-        if 'normal-button' in request.form:
-            game_mode = "normal"
-
-        elif 'hardcore-button' in request.form:
-            game_mode = "hardcore"
-
-        elif 'troll-button' in request.form:
-            game_mode = "troll"
-    return render_template("game.html", credit_safe=session["credit_safe"], game_mode = game_mode)
+    return render_template("game.html", credit_safe=session["credit_safe"], game_mode = session["game_mode"])
 
 @app.route("/increase")
 def increase_credits():
@@ -117,9 +102,6 @@ def choose_game_mode():
 
 @app.route("/calculate_profit")
 def calculate_profit():
-    global game_mode
-    global career_spins
-    global career_profit
     session["credit_safe"] -= session["money_bet"]
     first_number = session["first_number"] = random.randint(1, 9)
     second_number = session["second_number"] = random.randint(1, 9)
@@ -135,12 +117,13 @@ def calculate_profit():
             profit_mode = "double"
     else:
             profit_mode = "single"
+    game_mode = session["game_mode"]
     for confs in CONFIG[game_mode][profit_mode]:
         if session["money_bet"] >= confs["threshold"]:
                 session["profit_calculated"] = session["money_bet"] * confs["profit"]
                 session["profit_calculated"] = round(session["profit_calculated"], 2)
-                career_profit += session["profit_calculated"]
-                career_spins += 1
+                session["career_profit"] += session["profit_calculated"]
+                session["career_spins"] += 1
                 session["credit_safe"] += session["profit_calculated"]
                 session["effectiv_profit"] = session["profit_calculated"] - session["money_bet"]
                 if session["effectiv_profit"] >= 0:
@@ -166,9 +149,83 @@ def calculate_profit():
 
 @app.route("/career_stats")
 def career_stats():
-    global career_profit
-    global career_spins
-    return render_template("career_stats.html", career_spins=career_spins, career_profit = career_profit)
+    return render_template("career_stats.html", career_spins=session["career_spins"], career_profit = session["career_profit"])
+
+@app.route("/load_score")
+def load_score():
+    mode = session["game_mode"]
+    db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+    with sqlite3.connect(db_path) as connection:
+        cur = connection.cursor()
+        cur.execute(f"SELECT * FROM {mode} WHERE username = ?", (session["username"],))
+        user_data = cur.fetchone()
+
+        if user_data:
+            cur.execute(f"SELECT user_ID, credit_safe, career_profit, career_spins FROM {mode} WHERE username = ?", (session["username"],))
+            session['user_ID'] = user_data[0]
+            session['username'] = user_data[1]
+            session['credit_safe'] = user_data[2]
+            session['career_profit'] = user_data[3]
+            session['career_spins'] = user_data[4]
+            return redirect(url_for("load_successfull"))
+        else:
+            cur.execute(f"INSERT INTO {mode} (username, credit_safe, career_profit, career_spins) VALUES (?, ?, ?, ?) RETURNING *",
+                        (session["username"], 0, 0, 0))
+            user_data = cur.fetchone()
+            session['user_ID'] = user_data[0]
+            session['username'] = user_data[1]
+            session['credit_safe'] = user_data[2]
+            session['career_profit'] = user_data[3]
+            session['career_spins'] = user_data[4]
+            return redirect(url_for("user_add"))
+
+@app.route("/save_score")
+def save_score():
+    mode = session["game_mode"]
+    db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+    with sqlite3.connect(db_path) as connection:
+        cur = connection.cursor()
+        cur.execute(f"UPDATE {mode} SET credit_safe = ?, career_profit = ?, career_spins = ? WHERE username = ?", (session["credit_safe"], session["career_profit"], session["career_spins"], session["username"]))
+    return redirect("/game")
+
+@app.route("/get_username", methods=["POST", "GET"])
+def get_username():
+    if request.method == "POST":
+        if "continue-button" in request.form:
+            return redirect(url_for("game"))
+
+        if 'normal-button' in request.form:
+            session["game_mode"] = "normal"
+
+        elif 'hardcore-button' in request.form:
+            session["game_mode"] = "hardcore"
+
+        elif 'troll-button' in request.form:
+            session["game_mode"] = "troll"
+    return render_template("get_username.html")
+
+@app.route("/validate_username", methods=["POST"])
+def validate_username():
+    if request.method == "POST":
+        pattern = r'^[A-Za-z0-9_]+$'
+        session["username"] = request.form["username"]
+        if re.match(pattern, session["username"]) and session["username"] is not None:
+            return redirect(url_for("load_score"))
+        else:
+            return redirect(url_for("non_valid_username"))
+
+@app.route("/load_successfull")
+def load_successfull():
+    return render_template("load_successfull.html")
+
+@app.route("/non_valid_username", methods=["POST", "GET"])
+def non_valid_username():
+    return render_template("non_valid_username.html")
+
+@app.route("/user_add")
+def user_add():
+    return render_template("user_add.html")
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=8080)
