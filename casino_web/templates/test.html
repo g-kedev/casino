@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Validate Bet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='coin_2.ico')}}" type="image/x-icon">
+    <style>
+        .body {
+            background-color: black;
+        }
+        .button{
+            height: 150px;
+            width: 150px;
+            transition: transform 0.3s ease;
+        }
+        .button:hover{
+            animation: button-bigger 0.3s forwards;
+        }
+        @keyframes button-bigger {
+            0%{
+                transform: scale(1);
+            }
+            100%{
+                transform: scale(2);
+            }
+        }
+    </style>
+</head>
+<body>
+<button classs="button">make button on hover bigger</button>
+<form method="post" action="/game" name="back-button">
+<a href="/" class="default-buttons back-button">Back to start</a>
+</form>
+</body>
+</html>

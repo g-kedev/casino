@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for, session, request, g
+from flask import Flask, render_template, redirect, url_for, session, request
 from dotenv import load_dotenv
 from static.config import CONFIG, PROFIT_OUTPUT
 import random
@@ -151,45 +151,8 @@ def calculate_profit():
 def career_stats():
     return render_template("career_stats.html", career_spins=session["career_spins"], career_profit = session["career_profit"])
 
-@app.route("/load_score")
+@app.route("/load_score", methods=["POST"])
 def load_score():
-    mode = session["game_mode"]
-    db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-    with sqlite3.connect(db_path) as connection:
-        cur = connection.cursor()
-        cur.execute(f"SELECT * FROM {mode} WHERE username = ?", (session["username"],))
-        user_data = cur.fetchone()
-
-        if user_data:
-            cur.execute(f"SELECT user_ID, credit_safe, career_profit, career_spins FROM {mode} WHERE username = ?", (session["username"],))
-            session['user_ID'] = user_data[0]
-            session['username'] = user_data[1]
-            session['credit_safe'] = user_data[2]
-            session['career_profit'] = user_data[3]
-            session['career_spins'] = user_data[4]
-            return redirect(url_for("load_successfull"))
-        else:
-            cur.execute(f"INSERT INTO {mode} (username, credit_safe, career_profit, career_spins) VALUES (?, ?, ?, ?) RETURNING *",
-                        (session["username"], 0, 0, 0))
-            user_data = cur.fetchone()
-            session['user_ID'] = user_data[0]
-            session['username'] = user_data[1]
-            session['credit_safe'] = user_data[2]
-            session['career_profit'] = user_data[3]
-            session['career_spins'] = user_data[4]
-            return redirect(url_for("user_add"))
-
-@app.route("/save_score")
-def save_score():
-    mode = session["game_mode"]
-    db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-    with sqlite3.connect(db_path) as connection:
-        cur = connection.cursor()
-        cur.execute(f"UPDATE {mode} SET credit_safe = ?, career_profit = ?, career_spins = ? WHERE username = ?", (session["credit_safe"], session["career_profit"], session["career_spins"], session["username"]))
-    return redirect("/game")
-
-@app.route("/get_username", methods=["POST", "GET"])
-def get_username():
     if request.method == "POST":
         if "continue-button" in request.form:
             return redirect(url_for("game"))
@@ -202,6 +165,27 @@ def get_username():
 
         elif 'troll-button' in request.form:
             session["game_mode"] = "troll"
+    db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+    with sqlite3.connect(db_path) as connection:
+        cur = connection.cursor()
+        cur.execute("SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ", (session["username"], session["game_mode"]))
+        savestates = cur.fetchall()
+
+    if savestates:
+        return render_template("show_savestate.html", savestates=savestates)
+    return render_template("no_savestate.html")
+
+@app.route("/save_score")
+def save_score():
+    mode = session["game_mode"]
+    db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+    with sqlite3.connect(db_path) as connection:
+        cur = connection.cursor()
+        cur.execute(f"UPDATE {mode} SET credit_safe = ?, career_profit = ?, career_spins = ? WHERE username = ?", (session["credit_safe"], session["career_profit"], session["career_spins"], session["username"]))
+    return redirect("/game")
+
+@app.route("/get_username", methods=["POST", "GET"])
+def get_username():
     return render_template("get_username.html")
 
 @app.route("/validate_username", methods=["POST"])
@@ -210,21 +194,80 @@ def validate_username():
         pattern = r'^[A-Za-z0-9_]+$'
         session["username"] = request.form["username"]
         if re.match(pattern, session["username"]) and session["username"] is not None:
-            return redirect(url_for("load_score"))
+            return redirect(url_for("load_user"))
         else:
             return redirect(url_for("non_valid_username"))
-
-@app.route("/load_successfull")
-def load_successfull():
-    return render_template("load_successfull.html")
 
 @app.route("/non_valid_username", methods=["POST", "GET"])
 def non_valid_username():
     return render_template("non_valid_username.html")
 
-@app.route("/user_add")
-def user_add():
-    return render_template("user_add.html")
+@app.route("/load_user")
+def load_user():
+    db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+    with sqlite3.connect(db_path) as connection:
+        cur = connection.cursor()
+        cur.execute("SELECT username FROM users WHERE username = ?", (session["username"],))
+        user_data = cur.fetchone()
+        if not user_data:
+            cur.execute("INSERT INTO users (username) VALUES (?)", (session["username"],))
+        return redirect(url_for("choose_game_mode"))
+
+@app.route("/no_savestate")
+def no_savestate():
+    return render_template("no_savestate.html")
+
+@app.route("/show_savestate")
+def show_savestate():
+    return render_template("show_savestate.html")
+
+@app.route("/load_delete_savestate", methods=["POST"])
+def load_delete_savestate():
+    if request.method == "POST":
+        if "delete-button" in request.form:
+            return render_template("delete_savestate_sure.html")
+        if "load-button" in request.form:
+            db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+            with sqlite3.connect(db_path) as connection:
+                cur = connection.cursor()
+                cur.execute("(load savestate)")
+
+@app.route("/delete_savestate_sure", methods=["POST"])
+def delete_savestate_sure():
+    if request.method == "POST":
+            if "delete-button" in request.form:
+                db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+                with sqlite3.connect(db_path) as connection:
+                    cur = connection.cursor()
+                    cur.execute("DELETE FROM savestate WHERE id = ?")
+                    cur.execute("SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ", (session["username"], session["game_mode"]))
+                    savestates = cur.fetchall()
+                    return render_template("show_savestate.html", savestates=savestates)
+                return redirect(url_for("show_savestate"))
+            if "keep-button" in request.form:
+                return redirect(url_for("show_savestate"))
+    else:
+        return render_template("delete_savestate_sure.html")
+
+@app.route("/test")
+def test():
+    return render_template("test.html")
+
+@app.route("/create_savestate", methods=["POST"])
+def create_savestate():
+    if request.method == "POST":
+        db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+        with sqlite3.connect(db_path) as connection:
+            cur = connection.cursor()
+            cur.execute("SELECT user_ID FROM users WHERE username = ?", (session["username"],))
+            data = cur.fetchone()
+            user_ID = data[0]
+            cur.execute("INSERT INTO savestate (user_ID, mode) VALUES (?,?)",(user_ID, session["game_mode"]))
+            connection.commit()
+
+            cur.execute("SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ", (session["username"], session["game_mode"]))
+            savestates = cur.fetchall()
+            return render_template("show_savestate.html", savestates=savestates)
 
 
 if __name__ == "__main__":
