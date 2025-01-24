@@ -11,11 +11,37 @@
         .body {
             background-color: black;
         }
+        .username_input_box{
+            background: #333;
+            margin-left: 36vw;
+            margin-top: 40vh;
+            font-size: 3vh;
+            color: #777;
+            border-color: #777;
+            font-size: 3vh;
+            width: auto;
+        }
+        .boxes{
+            display: flex;
+            flex-direction: row;
+            margin-left:
+        }
+        .input-boxes{
+            justify-content: center;
+        }
+        .next-button{
+            font-size: 2.8vh;
+        }
     </style>
 </head>
 <body>
 <form method="post" action="/validate_username" name="continue-button">
-   <input class="username_input_box" name="username" placeholder="username"><input type="submit" class="default-buttons continue-button" value="Continue">
+<div class="boxes">
+    <div class="input-boxes">
+        <input class="username_input_box" name="username" placeholder="username">
+        <input type="submit" class="default-buttons next-button" value="Continue">
+    </div>
+</div>
 </form>
 </body>
 </html>

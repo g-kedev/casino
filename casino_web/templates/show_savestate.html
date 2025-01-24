@@ -28,33 +28,42 @@
 
         }
         .button-image {
-            width: 100px;
-            height: 100px;
+            width: 125px;
+            height: 125px;
         }
         .image-button{
             position: fixed;
             border: None;
             background: None;
             cursor: pointer;
-            margin-left:47.5vw;
+            margin-left:46vw;
             bottom: 2vh;
+        }
+        .all-savestates{
+            z-index: 2;
+            margin-left: 20vw;
+            margin-top: 5vh;
         }
     </style>
 </head>
 <body>
 <form method="post" action="/create_savestate">
-    <button type="submit" class="image-button"><img src="../static/plus_button_blue.png" alt="button-image" class="button-image"></button>
+    <button type="submit" class="image-button"><img src="../static/plus_button_dark.png" alt="button-image" class="button-image"></button>
 </form>
-<form method="post" action="/game" name="back-button">
 <a href="/game_mode" class="default-buttons back-button">Back</a>
-<p>show savestates here</p>
 {% for savestate in savestates %}
 <form method="POST" action="/load_delete_savestate">
-<button type="submit" class="default-buttons" name="load-button"><div class="savestate">
-    <p class="savestate-number">{{savestate[0]}}</p><p class="savestate-balance">Balance: {{savestate[1]}} GKcredits</p></button>
-</div><button type="submit" class="default-buttons" name="delete-button">(delete-button)</button>
+<input type="hidden" name="savestate" value="{{savestate[0]}}"/>
+<div class="all-savestates">
+    <button type="submit" class="default-buttons" name="load-button">
+        <div class="savestate">
+            <p class="savestate-number">{{savestate[0]}}</p>
+            <p class="savestate-balance">Balance: {{savestate[1]}} GKcredits</p>
+        </div>
+    </button>
+    <button type="submit" class="default-buttons" name="delete-button">(delete-button)</button>
+</div>
 </form>
 {% endfor %}
-</form>
 </body>
 </html>

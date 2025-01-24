@@ -19,9 +19,6 @@ def hello_world():
 
 @app.route("/game", methods=["POST", "GET"])
 def game():
-    if "credit_safe" not in session:
-         session["credit_safe"] = 1000
-
     return render_template("game.html", credit_safe=session["credit_safe"], game_mode = session["game_mode"])
 
 @app.route("/increase")
@@ -177,11 +174,10 @@ def load_score():
 
 @app.route("/save_score")
 def save_score():
-    mode = session["game_mode"]
     db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
     with sqlite3.connect(db_path) as connection:
         cur = connection.cursor()
-        cur.execute(f"UPDATE {mode} SET credit_safe = ?, career_profit = ?, career_spins = ? WHERE username = ?", (session["credit_safe"], session["career_profit"], session["career_spins"], session["username"]))
+        cur.execute("UPDATE savestate SET balance = ?, career_profit = ?, career_spins = ? WHERE id = ?", (session["credit_safe"], session["career_profit"], session["career_spins"], session["savestate_id"]))
     return redirect("/game")
 
 @app.route("/get_username", methods=["POST", "GET"])
@@ -225,29 +221,39 @@ def show_savestate():
 def load_delete_savestate():
     if request.method == "POST":
         if "delete-button" in request.form:
-            return render_template("delete_savestate_sure.html")
+            session["savestate_id"] = request.form["savestate"]
+            db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+            with sqlite3.connect(db_path) as connection:
+                cur = connection.cursor()
+                cur.execute("SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ", (session["username"], session["game_mode"]))
+                savestates = cur.fetchall()
+                return render_template("delete_savestate_sure.html", savestates=savestates, savestate_id=session["savestate_id"])
         if "load-button" in request.form:
             db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
             with sqlite3.connect(db_path) as connection:
                 cur = connection.cursor()
-                cur.execute("(load savestate)")
-
-@app.route("/delete_savestate_sure", methods=["POST"])
-def delete_savestate_sure():
-    if request.method == "POST":
-            if "delete-button" in request.form:
+                cur.execute("SELECT * FROM savestate WHERE id = ?", (request.form["savestate"],))
+                data = cur.fetchone()
+                session["savestate_id"] = data[0]
+                session["credit_safe"] = data[3]
+                session["career_profit"] = data[4]
+                session["career_spins"] = data[5]
+            return redirect(url_for("game"))
+        if "final-delete" in request.form:
                 db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
                 with sqlite3.connect(db_path) as connection:
                     cur = connection.cursor()
-                    cur.execute("DELETE FROM savestate WHERE id = ?")
+                    cur.execute("DELETE FROM savestate WHERE id = ?", (session["savestate_id"],))
                     cur.execute("SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ", (session["username"], session["game_mode"]))
                     savestates = cur.fetchall()
                     return render_template("show_savestate.html", savestates=savestates)
-                return redirect(url_for("show_savestate"))
-            if "keep-button" in request.form:
-                return redirect(url_for("show_savestate"))
-    else:
-        return render_template("delete_savestate_sure.html")
+        if "keep-button" in request.form:
+                db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+                with sqlite3.connect(db_path) as connection:
+                    cur = connection.cursor()
+                    cur.execute("SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ", (session["username"], session["game_mode"]))
+                    savestates = cur.fetchall()
+                    return render_template("show_savestate.html", savestates=savestates)
 
 @app.route("/test")
 def test():

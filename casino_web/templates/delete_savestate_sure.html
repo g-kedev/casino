@@ -11,21 +11,84 @@
         .body {
             background-color: black;
         }
+        .savestate{
+            display: flex;
+            flex-direction: row;
+            item-align: center;
+            height: 80px;
+            width: auto;
+            gap: 5px;
+        }
+        .savestate-number{
+            border: 2px solid #777;
+            padding-left: 2px;
+            padding-right: 2px;
+            padding-bottom: 10px;
+            padding-top: 10px;
+
+        }
+        .button-image {
+            width: 125px;
+            height: 125px;
+        }
+        .image-button{
+            position: fixed;
+            border: None;
+            background: None;
+            cursor: pointer;
+            margin-left:46vw;
+            bottom: 2vh;
+        }
+        .delete-alert{
+            position: fixed;
+            background: #333;
+            color: #777;
+            z-index: 1000;
+            height: 50vh;
+            width: 50vw;
+            transform: translate(-50%, -50%);
+            font-size: 2vh;
+            top: 50%;
+            left: 50%;
+            border-color: #DDA520;
+            text-align: center;
+        }
+        .all-savestates{
+            z-index: 2;
+            margin-left: 20vw;
+            margin-top: 5vh;
+        }
+        .inbox-text{
+            margin-top: 20vh;
+            font-size: 3vh;
+        }
     </style>
 </head>
 <body>
-<form method="post" action="/game" name="back-button">
-<a href="/game_mode" class="default-buttons back-button">Back</a>
-<p>show savestates here</p>
+<button type="submit" class="image-button"><img src="../static/plus_button_dark.png" alt="button-image" class="button-image"></button>
+<button class="default-buttons back-button">Back</button>
 {% for savestate in savestates %}
-<form method="POST">
-<button name="load_savestate">{{savestate[0]}}, {{savestate[1]}}</button><button>(delete-button)</button>
-<div>
-    <p>Are you sure you want to Delete this savestate?</p>
-    <button name="yes_delete_savestate">Yes</button><button name="no_delete_savestate">No</button>
+<form>
+<div class="all-savestates">
+    <button class="default-buttons" name="load-button">
+        <div class="savestate">
+            <p class="savestate-number">{{savestate[0]}}</p>
+            <p class="savestate-balance">Balance: {{savestate[1]}} GKcredits</p>
+        </div>
+    </button>
+    <button class="default-buttons" name="delete-button">(delete-button)</button>
 </div>
 </form>
 {% endfor %}
+<form method="POST" action="/load_delete_savestate">
+<div class="delete-alert">
+    <div class="inbox-text">
+        <p>Are you sure you want to Delete savestate No. {{ savestate_id }}?</p>
+        <button name="final-delete" class="default-buttons">Yes</button>
+        <button name="keep-button" class="default-buttons">No</button>
+    </div>
+</div>
 </form>
 </body>
 </html>
+
