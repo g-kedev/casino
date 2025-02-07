@@ -11,9 +11,8 @@ import re
 
 load_dotenv()
 
-DB_PATH= os.path.join(
-            os.path.dirname(__file__), "databases/user_info.db"
-        )
+DB_PATH = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+
 
 class Item(ABC):
     def __init__(self, id=None):
@@ -25,23 +24,28 @@ class Item(ABC):
         return {}
 
     def save_to_db(self):
-        db_path = os.path.join(
-            os.path.dirname(__file__), "databases/user_info.db"
-        )
+        db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
         json_st = json.dumps(self.as_dict())
         with sqlite3.connect(db_path) as connection:
             cur = connection.cursor()
             if self.id is None:
-                cur.execute("INSERT INTO items (savestate_id, item) VALUES (?, ?)", (session["savestate_id"], json_st))
+                cur.execute(
+                    "INSERT INTO items (savestate_id, item) VALUES (?, ?)",
+                    (session["savestate_id"], json_st),
+                )
                 self.id = cur.lastrowid
             else:
-                cur.execute("UPDATE items SET item = ? WHERE id = ?", (json_st, self.id))
+                cur.execute(
+                    "UPDATE items SET item = ? WHERE id = ?", (json_st, self.id)
+                )
 
     def load_from_db(self) -> dict:
         # TODO: Move to separate component/config/...
         with sqlite3.connect(DB_PATH) as connection:
             cur = connection.cursor()
-            json_str = cur.execute("SELECT item FROM items WHERE id = ?", (self.id,)).fetchone()
+            json_str = cur.execute(
+                "SELECT item FROM items WHERE id = ?", (self.id,)
+            ).fetchone()
             item_dict = json.loads(json_str[0])
             self.slug = item_dict["slug"]
             return item_dict
@@ -55,7 +59,9 @@ class Savestate:
     def _load_items(self):
         with sqlite3.connect(DB_PATH) as connection:
             cur = connection.cursor()
-            results = cur.execute("SELECT id, item FROM items WHERE savestate_id = ?", (self.id,))
+            results = cur.execute(
+                "SELECT id, item FROM items WHERE savestate_id = ?", (self.id,)
+            )
             for record in results:
                 item_id = record[0]
                 item_dict = json.loads(record[1])
@@ -66,9 +72,6 @@ class Savestate:
                     item = ItemClass(item_id, **item_dict)
                     # item = GoldenTicket(item_id, **item_dict)
                     yield item
-
-
-
 
 
 class LuckModifier(Item):
@@ -121,6 +124,7 @@ class JackpotMultiplier(JackpotModifier):
                             return original
             self.charges -= 1
         return original * self.multiplier
+
 
 class GoldenStatue(JackpotMultiplier):
     multiplier = 2.5
@@ -199,8 +203,8 @@ SLUG_CLASS_MAP = {
     "GoldenStatue": GoldenStatue,
     "GoldenTicket": GoldenTicket,
     "Clover": Clover,
-    "VIPMembership" : VIPMembership,
-    "WeakLuckCharm" : WeakLuckCharm,
+    "VIPMembership": VIPMembership,
+    "WeakLuckCharm": WeakLuckCharm,
     "StrongLuckCharm": StrongLuckCharm,
     "GoldenToilet": GoldenToilet,
 }
@@ -208,7 +212,7 @@ SLUG_CLASS_MAP = {
 
 store = [
     # make for loop in jinja with for item in store: item.name, item.price, item.description etc.
-    GoldenTicket, 
+    GoldenTicket,
     GoldenStatue,
     Clover,
     VIPMembership,
@@ -343,7 +347,11 @@ def half_in():
     session["half_credit_safe"] = session["credit_safe"] / 2
     half_credit_safe = session["half_credit_safe"]
     half_credit_safe = f"{half_credit_safe:.0f}"
-    return render_template("bet_half_in.html",credit_safe=session["credit_safe"],half_credit_safe=half_credit_safe,)
+    return render_template(
+        "bet_half_in.html",
+        credit_safe=session["credit_safe"],
+        half_credit_safe=half_credit_safe,
+    )
 
 
 @app.route("/game_mode")
@@ -393,8 +401,6 @@ def get_profit_mode(numbers):
     else:
         profit_mode = "single"
     return profit_mode
-
-
 
 
 @app.route("/calculate_profit")
@@ -643,12 +649,18 @@ def buy_item():
 
 @app.post("/buy_item_sure")
 def buy_item_sure():
-    mysavestate = Savestate(session["savestate_id"]) # mysavestate.price, mysavestate=Savestate(session["savestate_id"])
+    mysavestate = Savestate(
+        session["savestate_id"]
+    )  # mysavestate.price, mysavestate=Savestate(session["savestate_id"])
     if "accept" in request.form:
         if session["credit_safe"] > session["item_price"]:
             for item in mysavestate.items:
                 if session["item_slug"] == item.slug:
-                    return render_template("item_already_bought.html", shop = store, credit_safe = session["credit_safe"])
+                    return render_template(
+                        "item_already_bought.html",
+                        shop=store,
+                        credit_safe=session["credit_safe"],
+                    )
             session["credit_safe"] -= session["item_price"]
             if session["item_charges"]:
                 item_json = json.dumps(
@@ -689,11 +701,10 @@ def calculate_profit(profit_mode):
             if issubclass(item, JackpotModifier):
                 profit_calculated = item.modify_jackpot(profit_calculated)
     return profit_calculated
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=8080)
-
-
-    
 
 
 # for modifier in store:
