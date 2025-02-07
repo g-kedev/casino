@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your Numbers</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
-    <link rel="icon" href="{{ url_for('static', filename='coin_2.ico')}}" type="image/x-icon">
+    <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
     <style>
         body{
             height: 100%;
@@ -74,7 +74,7 @@
 <input type="submit" class="default-buttons continue-button" name="continue-button" value="Continue">
 </form>
 <div class="profit_output">
-<p class="win_loss_expression">{{ expression }} {{ balance_expression }}.</p>
+<p class="win_loss_expression">{{ expression }} {{ balance_expression }}</p>
 <p class="display_profit">You {{ balance_expression_2 }} {{ balance_amount }} GKcredits.</p>
 </div>
 <p class="display_credits">Balance: {{ credit_safe }} GKcredits</p>
