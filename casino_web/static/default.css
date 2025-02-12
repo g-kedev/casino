@@ -134,7 +134,7 @@ outline: none
 }
 
 .display_credits{
-    position: fixed;
+    position: absolute;
     top: 0.35vw;
     left: 0.35vw;
     width: auto;

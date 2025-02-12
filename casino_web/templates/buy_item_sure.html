@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Validate Bet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
+    <style>
+        .item_grid{
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .container{
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .item{
+            text-align: center;
+            height: 20vh;
+            width: 20vw;
+            font-size: 150%;
+            padding-bottom: 25vh;
+            background-color: #222;
+        }
+        .title{
+            text-align: center;
+            font-size: 425%;
+            color: #DDA520;
+        }
+        .item_name{
+            font-weight: bold;
+            font-size: 155%;
+        }
+        .buy-button{
+            margin-top: auto;
+        }
+        img{
+            height: 20vh;
+            width: auto;
+        }
+        .buy-alert{
+            position: fixed;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50%;
+            height: 50%;
+            background: #333;
+            color: #777;
+            border: 3px solid #DDA520;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 10vh;
+            font-size: 3vh;
+            z-index: 1000;
+        }
+
+        .inbox-text{
+            margin-top: 6vh;
+        }
+    </style>
+</head>
+<body>
+    <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
+    <script src="music.js"></script>
+<h1 class="title">Welcome to the Shop</h1>
+<div class="container">
+    <div class="item_grid">
+        {% for item in shop%}
+        <div class="item">
+            <form action="/buy_item">
+                <img src="../static/item_imgs/{{ item.img_file }}" alt="item_img">
+                <p class="item_name">{{ item.name }}</p>
+                <p>{{ item.price }} GKcredits</p>
+                <p>({{ item.description }})</p>
+                <button class="default-buttons buy-button">Buy</button>
+            </form>
+        </div>
+        {%endfor%}
+    </div>
+</div>
+<a href="/game" class="default-buttons back-button">Back</a>
+<form method="POST" action="/buy_item_sure">
+    <div class="buy-alert">
+        <div class="inbox-text">
+            <img src="../static/item_imgs/{{ item_img_file }}" alt="item_img">
+            <p>Are you sure you want to buy {{ item_name }}?</p>
+            <button name="accept" class="accept default-buttons">Yes</button>
+            <button name="decline" class="decline default-buttons">No</button>
+        </div>
+    </div>
+<a href="/game" class="default-buttons back-button">Back</a>
+</form>
+</body>
+</html>

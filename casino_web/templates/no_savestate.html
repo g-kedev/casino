@@ -9,20 +9,38 @@
     <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
     <style>
         .button-image {
-            width: 100px;
-            height: 100px;
+            width: 125px;
+            height: 125px;
         }
         .image-button{
             position: fixed;
             border: None;
             background: None;
             cursor: pointer;
-            margin-left:47.5vw;
-            bottom: 2vh;
+            margin-left:46vw;
+            bottom: 0.8vh;
+            z-index: 10;
+        }
+        .image-button:hover{
+            animation: scale 0.3s forwards;
+        }
+        img{
+            height: 55px;
+            width: min-content;
+        }
+        @keyframes scale {
+            0% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(1.1);
+            }
         }
     </style>
 </head>
 <body>
+    <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
+    <script src="music.js"></script>
 <form method="post" action="/create_savestate">
     <button type="submit" class="image-button"><img src="../static/plus_button_dark.png" alt="button-image" class="button-image"></button>
 </form>

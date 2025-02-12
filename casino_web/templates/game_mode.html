@@ -9,7 +9,9 @@
     <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
     <style>
         body{
-            height: 100%
+            height: 100%;
+            transition: all 2s;
+            background-color: #333;
         }
         .all_elements{
             display: flex;
@@ -38,18 +40,14 @@
             color: white;
         }
         body:has(.hardcore-button:hover){
-            animation: darkness 1s forwards;
+            transition: all 2s;
+            background-color: black;
         }
         .troll-button:hover{
-            animation: rotate 0.4s linear infinite;
+            animation: rotate 0.5s linear infinite;
         }
-        @keyframes rotate {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
+        .troll-button:hover body{
+            animation: randomColor infinite;
         }
         @keyframes fire {
             from {
@@ -62,17 +60,26 @@
                 background-color: #FF4500;
             }
         }
-        @keyframes darkness {
-            from {
-                background-color: #2C2C2C;
+        @keyframes randomColor {
+            0% { background-color: hsl(0, 100%, 50%); }   /* Rot */
+            25% { background-color: hsl(90, 100%, 50%); }  /* Grün */
+            50% { background-color: hsl(180, 100%, 50%); } /* Blau */
+            75% { background-color: hsl(270, 100%, 50%); } /* Lila */
+            100% { background-color: hsl(360, 100%, 50%); } /* Rot */
+        }
+        @keyframes rotate{
+            from{
+                transform: rotate(0deg);
             }
-            to {
-                background-color: black;
+            to{
+                transform: rotate(360deg);
             }
         }
     </style>
 </head>
 <body>
+    <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
+    <script src="music.js"></script>
 <div class="all_elements">
    <p class="title">Choose a Game mode</p>
    <form method="POST" action="/load_score">

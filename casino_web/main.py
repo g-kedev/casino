@@ -1,5 +1,5 @@
-from flask import Flask, render_template, redirect, url_for, session, request
-from dotenv import load_dotenv
+from flask import Flask, render_template, redirect, url_for, session, request # type: ignore
+from dotenv import load_dotenv # type: ignore
 from static.config import CONFIG, PROFIT_OUTPUT
 from abc import ABC, abstractmethod
 import json
@@ -11,8 +11,9 @@ import re
 
 load_dotenv()
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-
+DB_PATH= os.path.join(
+            os.path.dirname(__file__), "databases/user_info.db"
+        )
 
 class Item(ABC):
     def __init__(self, id=None):
@@ -24,28 +25,23 @@ class Item(ABC):
         return {}
 
     def save_to_db(self):
-        db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
+        db_path = os.path.join(
+            os.path.dirname(__file__), "databases/user_info.db"
+        )
         json_st = json.dumps(self.as_dict())
         with sqlite3.connect(db_path) as connection:
             cur = connection.cursor()
             if self.id is None:
-                cur.execute(
-                    "INSERT INTO items (savestate_id, item) VALUES (?, ?)",
-                    (session["savestate_id"], json_st),
-                )
+                cur.execute("INSERT INTO items (savestate_id, item) VALUES (?, ?)", (session["savestate_id"], json_st))
                 self.id = cur.lastrowid
             else:
-                cur.execute(
-                    "UPDATE items SET item = ? WHERE id = ?", (json_st, self.id)
-                )
+                cur.execute("UPDATE items SET item = ? WHERE id = ?", (json_st, self.id))
 
     def load_from_db(self) -> dict:
         # TODO: Move to separate component/config/...
         with sqlite3.connect(DB_PATH) as connection:
             cur = connection.cursor()
-            json_str = cur.execute(
-                "SELECT item FROM items WHERE id = ?", (self.id,)
-            ).fetchone()
+            json_str = cur.execute("SELECT item FROM items WHERE id = ?", (self.id,)).fetchone()
             item_dict = json.loads(json_str[0])
             self.slug = item_dict["slug"]
             return item_dict
@@ -54,14 +50,25 @@ class Item(ABC):
 class Savestate:
     def __init__(self, id):
         self.id = id
+        with sqlite3.connect(DB_PATH) as connection:
+            cur = connection.cursor()
+            result = cur.execute("SELECT id, name, balance FROM savestate WHERE id = ?", (self.id,)).fetchone()
+            self.name = result[1]
+            self.balance = result[2]
         self.items = list(self._load_items())
+
+    @classmethod
+    def create(user, name):
+        with sqlite3.connect(DB_PATH) as connection:
+            cur = connection.cursor()
+            cur.execute("INSERT INTO savestate (user_id, name) VALUES (?, ?)", (user.id, name))
+            id = cur.lastrowid
+        return Savestate(id)
 
     def _load_items(self):
         with sqlite3.connect(DB_PATH) as connection:
             cur = connection.cursor()
-            results = cur.execute(
-                "SELECT id, item FROM items WHERE savestate_id = ?", (self.id,)
-            )
+            results = cur.execute("SELECT id, item FROM items WHERE savestate_id = ?", (self.id,))
             for record in results:
                 item_id = record[0]
                 item_dict = json.loads(record[1])
@@ -72,6 +79,9 @@ class Savestate:
                     item = ItemClass(item_id, **item_dict)
                     # item = GoldenTicket(item_id, **item_dict)
                     yield item
+
+
+
 
 
 class LuckModifier(Item):
@@ -124,7 +134,6 @@ class JackpotMultiplier(JackpotModifier):
                             return original
             self.charges -= 1
         return original * self.multiplier
-
 
 class GoldenStatue(JackpotMultiplier):
     multiplier = 2.5
@@ -203,8 +212,8 @@ SLUG_CLASS_MAP = {
     "GoldenStatue": GoldenStatue,
     "GoldenTicket": GoldenTicket,
     "Clover": Clover,
-    "VIPMembership": VIPMembership,
-    "WeakLuckCharm": WeakLuckCharm,
+    "VIPMembership" : VIPMembership,
+    "WeakLuckCharm" : WeakLuckCharm,
     "StrongLuckCharm": StrongLuckCharm,
     "GoldenToilet": GoldenToilet,
 }
@@ -212,7 +221,7 @@ SLUG_CLASS_MAP = {
 
 store = [
     # make for loop in jinja with for item in store: item.name, item.price, item.description etc.
-    GoldenTicket,
+    GoldenTicket, 
     GoldenStatue,
     Clover,
     VIPMembership,
@@ -347,11 +356,7 @@ def half_in():
     session["half_credit_safe"] = session["credit_safe"] / 2
     half_credit_safe = session["half_credit_safe"]
     half_credit_safe = f"{half_credit_safe:.0f}"
-    return render_template(
-        "bet_half_in.html",
-        credit_safe=session["credit_safe"],
-        half_credit_safe=half_credit_safe,
-    )
+    return render_template("bet_half_in.html",credit_safe=session["credit_safe"],half_credit_safe=half_credit_safe,)
 
 
 @app.route("/game_mode")
@@ -365,8 +370,7 @@ def generate_numbers():
     luck = 1
     if my_savestate.items is not None:
         for item in my_savestate.items:
-            breakpoint()
-            if issubclass(item, LuckModifier):
+            if issubclass(type(item), LuckModifier):
                 luck = item.modify_luck(luck)
     diff_profits = []
     diff_numbers = []
@@ -403,6 +407,8 @@ def get_profit_mode(numbers):
     return profit_mode
 
 
+
+
 @app.route("/calculate_profit")
 def get_profit():
     profit_calculated, final_numbers = generate_numbers()
@@ -411,11 +417,11 @@ def get_profit():
     session["third_number"] = final_numbers[2]
     session["profit_calculated"] = profit_calculated
     session["profit_calculated"] = round(session["profit_calculated"], 2)
-    session["career_profit"] += session["profit_calculated"]
     session["career_spins"] += 1
     session["credit_safe"] += session["profit_calculated"]
     session["effectiv_profit"] = session["profit_calculated"] - session["money_bet"]
     if session["effectiv_profit"] >= 0:
+        session["career_profit"] += session["effectiv_profit"]
         session["balance"] = "profit"
         session["balance_expression"] = "Win!"
         session["balance_expression_2"] = "won"
@@ -463,7 +469,7 @@ def load_score():
     with sqlite3.connect(db_path) as connection:
         cur = connection.cursor()
         cur.execute(
-            "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+            "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
             (session["username"], session["game_mode"]),
         )
         savestates = cur.fetchall()
@@ -542,20 +548,21 @@ def load_delete_savestate():
     if request.method == "POST":
         if "delete-button" in request.form:
             session["savestate_id"] = request.form["savestate"]
-            db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-            with sqlite3.connect(db_path) as connection:
+            with sqlite3.connect(DB_PATH) as connection:
                 cur = connection.cursor()
                 cur.execute(
-                    "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                    "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                     (session["username"], session["game_mode"]),
                 )
                 savestates = cur.fetchall()
+                cur.execute("SELECT name FROM savestate WHERE id = ?", (session["savestate_id"],))
+                savestate_name = cur.fetchone()
                 return render_template(
                     "delete_savestate_sure.html",
                     savestates=savestates,
-                    savestate_id=session["savestate_id"],
+                    savestate_name = savestate_name[0],
                 )
-        if "load-button" in request.form:
+        elif "savestate" in request.form:
             db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
             with sqlite3.connect(db_path) as connection:
                 cur = connection.cursor()
@@ -568,29 +575,29 @@ def load_delete_savestate():
                 session["career_profit"] = data[4]
                 session["career_spins"] = data[5]
             return redirect(url_for("game"))
-        if "final-delete" in request.form:
-            db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-            with sqlite3.connect(db_path) as connection:
+        elif "final-delete" in request.form:
+            with sqlite3.connect(DB_PATH) as connection:
                 cur = connection.cursor()
                 cur.execute(
                     "DELETE FROM savestate WHERE id = ?", (session["savestate_id"],)
                 )
                 cur.execute(
-                    "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                    "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                     (session["username"], session["game_mode"]),
                 )
                 savestates = cur.fetchall()
                 return render_template("show_savestate.html", savestates=savestates)
-        if "keep-button" in request.form:
-            db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-            with sqlite3.connect(db_path) as connection:
+        elif "keep-button" in request.form:
+            with sqlite3.connect(DB_PATH) as connection:
                 cur = connection.cursor()
                 cur.execute(
-                    "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                    "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                     (session["username"], session["game_mode"]),
                 )
                 savestates = cur.fetchall()
                 return render_template("show_savestate.html", savestates=savestates)
+        else:
+            ...
 
 
 @app.route("/test")
@@ -601,27 +608,52 @@ def test():
 @app.route("/create_savestate", methods=["POST"])
 def create_savestate():
     if request.method == "POST":
-        db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-        with sqlite3.connect(db_path) as connection:
-            cur = connection.cursor()
-            cur.execute(
-                "SELECT user_ID FROM users WHERE username = ?", (session["username"],)
-            )
-            data = cur.fetchone()
-            user_ID = data[0]
-            cur.execute(
-                "INSERT INTO savestate (user_ID, mode) VALUES (?,?)",
-                (user_ID, session["game_mode"]),
-            )
-            connection.commit()
+            with sqlite3.connect(DB_PATH) as connection:
+                cur = connection.cursor()
+                cur.execute(
+                    "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                    (session["username"], session["game_mode"]),
+                )
+                savestates = cur.fetchall()
+            return render_template("name_savestate.html", savestates=savestates)
 
-            cur.execute(
-                "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
-                (session["username"], session["game_mode"]),
-            )
-            savestates = cur.fetchall()
+
+@app.route("/name_savestate", methods=["POST"])
+def name_savestate():
+    if request.method == "POST":
+        if "accept" in request.form:
+            #create new savestate and name it 
+            with sqlite3.connect(DB_PATH) as connection:
+                savestate_name = request.form["savestate_name"]
+                cur = connection.cursor()
+                cur.execute(
+                    "SELECT user_ID FROM users WHERE username = ?", (session["username"],)
+                )
+                data = cur.fetchone()
+                user_ID = data[0]
+                cur.execute(
+                    "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                    (session["username"], session["game_mode"]),
+                )
+                savestates = cur.fetchall()
+                connection.commit()
+                try:
+                    cur.execute(
+                        "INSERT INTO savestate (user_ID, mode, name) VALUES (?,?,?)",
+                        (user_ID, session["game_mode"], savestate_name),
+                    )
+                    return render_template("show_savestate.html", savestates=savestates)
+                except sqlite3.IntegrityError:
+                    return render_template("non_valid_savestate_name.html", savestates=savestates)
+        elif "cancel" in request.form:
+            with sqlite3.connect(DB_PATH) as connection:
+                cur = connection.cursor()
+                cur.execute(
+                    "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                    (session["username"], session["game_mode"]),
+                )
+                savestates = cur.fetchall()
             return render_template("show_savestate.html", savestates=savestates)
-
 
 @app.route("/shop")
 def open_shop():
@@ -649,18 +681,12 @@ def buy_item():
 
 @app.post("/buy_item_sure")
 def buy_item_sure():
-    mysavestate = Savestate(
-        session["savestate_id"]
-    )  # mysavestate.price, mysavestate=Savestate(session["savestate_id"])
+    mysavestate = Savestate(session["savestate_id"]) # mysavestate.price, mysavestate=Savestate(session["savestate_id"])
     if "accept" in request.form:
         if session["credit_safe"] > session["item_price"]:
             for item in mysavestate.items:
                 if session["item_slug"] == item.slug:
-                    return render_template(
-                        "item_already_bought.html",
-                        shop=store,
-                        credit_safe=session["credit_safe"],
-                    )
+                    return render_template("item_already_bought.html", shop = store, credit_safe = session["credit_safe"])
             session["credit_safe"] -= session["item_price"]
             if session["item_charges"]:
                 item_json = json.dumps(
@@ -698,13 +724,14 @@ def calculate_profit(profit_mode):
             profit_calculated = session["money_bet"] * confs["profit"]
     if my_savestate.items is not None:
         for item in my_savestate.items:
-            if issubclass(item, JackpotModifier):
+            if issubclass(type(item), JackpotModifier):
                 profit_calculated = item.modify_jackpot(profit_calculated)
     return profit_calculated
-
-
 if __name__ == "__main__":
     app.run(debug=True, port=8080)
+
+
+    
 
 
 # for modifier in store:

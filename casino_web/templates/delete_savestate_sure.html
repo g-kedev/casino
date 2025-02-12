@@ -7,85 +7,143 @@
     <title>Validate Bet</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
+    <img src="../static/trash_icon.png" style="display: none;">
+    <img src="../static/trash_icon_open.png" style="display: none;">
     <style>
-        .savestate{
-            display: flex;
-            flex-direction: row;
-            item-align: center;
-            height: 80px;
-            width: auto;
-            gap: 5px;
-        }
-        .savestate-number{
-            border: 2px solid #777;
-            padding-left: 2px;
-            padding-right: 2px;
-            padding-bottom: 10px;
-            padding-top: 10px;
-
-        }
-        .button-image {
-            width: 125px;
-            height: 125px;
-        }
-        .image-button{
-            position: fixed;
-            border: None;
-            background: None;
-            cursor: pointer;
-            margin-left:46vw;
-            bottom: 2vh;
-        }
-        .delete-alert{
-            position: fixed;
-            background: #333;
-            color: #777;
-            z-index: 1000;
-            height: 50vh;
-            width: 50vw;
-            transform: translate(-50%, -50%);
-            font-size: 2vh;
-            top: 50%;
-            left: 50%;
-            border-color: #DDA520;
-            text-align: center;
-        }
-        .all-savestates{
-            z-index: 2;
-            margin-left: 20vw;
-            margin-top: 5vh;
-        }
-        .inbox-text{
-            margin-top: 20vh;
-            font-size: 3vh;
-        }
+    .all-savestates{
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 3vh;
+        margin-top: 4vh;
+        margin-bottom: 15vh;
+    }
+    .delete-alert{
+        position: fixed;
+        background: #333;
+        color: #777;
+        z-index: 1000;
+        height: 50vh;
+        width: 50vw;
+        transform: translate(-50%, -50%);
+        font-size: 2vh;
+        top: 50%;
+        left: 50%;
+        border-color: #DDA520;
+        text-align: center;
+    }
+    .top-container{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: auto;
+        max-height: 6.3vh;
+    }
+    .savestate-name{
+        font-size: 1.8vh;
+    }
+    .savestate-name-container{
+        max-height: 5.6vh;
+    }
+    .delete-button-img{
+        height: 5.6vh;
+        width: auto;
+        content: url("../static/trash_icon.png");
+        transition: all 1s;
+    }
+    .delete-button-container:hover .delete-button-img{
+        height: 5.6vh;
+        width: auto;
+        content: url("../static/trash_icon_open.png");
+        transition: all 1s;
+    }
+    .delete-button-container{
+        height: auto;
+        width: 30px;
+    }
+    .button-image {
+        width: 125px;
+        height: 125px;
+    }
+    .image-button{
+        position: fixed;
+        border: None;
+        background: None;
+        cursor: pointer;
+        margin-left:46vw;
+        bottom: 0.8vh;
+        z-index: 10;
+        transition: all 1s;
+        transform: scale(1);
+    }
+    .image-button:hover{
+        transition: all 1s;
+        transform: scale(1.1);
+    }
+    .bottom-div{
+        position: fixed;
+        background-color: #2C2C2C;
+        width: 100%;
+        height: 11vh;
+        bottom: 0px;
+        z-index: 1000;
+    }
+    .savestate-balance-container{
+        display: flex;
+        position:sticky;
+        top:100%;
+        align-items: center;
+        border: #777 solid 2px;
+        height: 2.4vh;
+        width: auto;
+    }
+    .savestate-balance{
+        font-size: 1.4vh;
+    }
+    .back-button{
+        text-decoration: underline;
+    }
     </style>
 </head>
 <body>
-<button type="submit" class="image-button"><img src="../static/plus_button_dark.png" alt="button-image" class="button-image"></button>
-<button class="default-buttons back-button">Back</button>
-{% for savestate in savestates %}
-<form>
+    <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
+    <script src="music.js"></script>
 <div class="all-savestates">
-    <button class="default-buttons" name="load-button">
-        <div class="savestate">
-            <p class="savestate-number">{{savestate[0]}}</p>
+    {% for savestate in savestates %}
+    <form method="POST" action="/load_delete_savestate">
+    <input type="hidden" name="savestate" value="{{savestate[0]}}"/>
+    <div class="one-savestate">
+        <div class="top-container">
+            <button type="submit" class="default-buttons savestate" value="{{savestate[0]}}">
+                <div class="savestate-name-container">
+                    <p class="savestate-name">{{savestate[2]}}</p>
+                </div>
+            </button>
+            <div class="delete-button-container">
+                <button type="submit" class="default-buttons delete-button" name="delete-button">
+                    <img class="delete-button-img" alt="trash-button">
+                </button>
+            </div>
+        </div>
+        <div class="savestate-balance-container">
             <p class="savestate-balance">Balance: {{savestate[1]}} GKcredits</p>
         </div>
-    </button>
-    <button class="default-buttons" name="delete-button">(delete-button)</button>
-</div>
-</form>
-{% endfor %}
+    </div>
+    </form>
+    {% endfor %}
 <form method="POST" action="/load_delete_savestate">
 <div class="delete-alert">
     <div class="inbox-text">
-        <p>Are you sure you want to Delete savestate No. {{ savestate_id }}?</p>
+        <p>Are you sure you want to Delete savestate named: {{savestate_name}}?</p>
         <button name="final-delete" class="default-buttons">Yes</button>
         <button name="keep-button" class="default-buttons">No</button>
     </div>
 </div>
 </form>
+    <div class="bottom-div">
+        <button type="submit" class="image-button"><img src="../static/plus_button_dark.png" alt="button-image" class="button-image"></button>
+        <button class="default-buttons back-button">Back</button>
+    </div>
 </body>
 </html>
-
