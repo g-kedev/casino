@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Validate Bet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
+    <style>
+    .container {
+        display: flex;
+        align-items: center;
+        background-color: #333;
+        padding: 10px;
+        border-radius: 8px;
+        color: white;
+        font-family: Arial, sans-serif;
+        }
+
+    .info-box {
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+        }
+
+    .text {
+        margin-right: 10px;
+        font-size: 16px;
+        }
+
+    .balance {
+        position: relative;
+        padding: 5px 15px 5px 10px;
+        background-color: #444;
+        border: 1px solid #888;
+        border-radius: 5px 20px 20px 5px;
+        clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+        font-size: 14px;
+        white-space: nowrap;
+        }
+
+    .balance span {
+        position: relative;
+        z-index: 1;
+        }
+
+    .delete-button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 5px;
+        }
+
+    .delete-button svg {
+        display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="info-box">
+        <div class="text">ASDFADSF</div>
+        <div class="balance">
+        <span>Balance: 0.0 GKcredits</span>
+        </div>
+    </div>
+    <button class="delete-button">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="red" width="24px" height="24px">
+        <path d="M16 9v10H8V9h8m-1.5-6H9.5l-1-1H5v2h14V2h-3.5l-1 1M18 4H6v15c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V4z"/>
+        </svg>
+    </button>
+    </div>
+</body>
+</html>
