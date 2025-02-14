@@ -318,22 +318,6 @@ def reset_credits():
     return render_template("game.html", credit_safe=session["credit_safe"])
 
 
-@app.route("/random_numbers")
-def random_numbers():
-    return render_template(
-        "random_numbers.html",
-        first_number=session["first_number"],
-        second_number=session["second_number"],
-        third_number=session["third_number"],
-        credit_safe=session["credit_safe"],
-        balance=session["balance"],
-        effectiv_profit=session["effectiv_profit"],
-        balance_expression=session["balance_expression"],
-        balance_amount=session["balance_amount"],
-        balance_expression_2=session["balance_expression_2"],
-    )
-
-
 @app.route("/place_bet")
 def place_bet():
     return render_template("place_bet.html", credit_safe=session["credit_safe"])
@@ -400,9 +384,7 @@ def all_in():
 
 @app.route("/bet_half_in")
 def half_in():
-    session["half_credit_safe"] = session["credit_safe"] / 2
-    half_credit_safe = session["half_credit_safe"]
-    half_credit_safe = f"{half_credit_safe:.0f}"
+    half_credit_safe = halve_credit_safe()
     return render_template(
         "bet_half_in.html",
         credit_safe=session["credit_safe"],
@@ -415,80 +397,27 @@ def choose_game_mode():
     return render_template("game_mode.html")
 
 
-def generate_numbers():
-    my_savestate = Savestate(session["savestate_id"])
-    session["credit_safe"] -= session["money_bet"]
-    luck = 1
-    if my_savestate.items is not None:
-        for item in my_savestate.items:
-            if issubclass(type(item), LuckModifier):
-                luck = item.modify_luck(luck)
-    diff_profits = []
-    diff_numbers = []
-    while luck > 0:
-        numbers = generate_numbers_once()
-        profit_mode = get_profit_mode(numbers)
-        profit_calculated = calculate_profit(profit_mode)
-        diff_numbers.append(numbers)
-        diff_profits.append(profit_calculated)
-        luck -= 1
-    index = diff_profits.index(max(diff_profits))
-    final_profit = diff_profits[index]
-    final_numbers = diff_numbers[index]
-    return final_profit, final_numbers
-
-
-def generate_numbers_once():
-    first_number = session["first_number"] = random.randint(1, 9)
-    second_number = session["second_number"] = random.randint(1, 9)
-    third_number = session["third_number"] = random.randint(1, 9)
-    numbers = [first_number, second_number, third_number]
-    return numbers
-
-
-def get_profit_mode(numbers):
-    if all(x == numbers[0] for x in numbers):
-        profit_mode = "triple"
-    elif (
-        numbers[0] == numbers[1] or numbers[0] == numbers[2] or numbers[1] == numbers[2]
-    ):
-        profit_mode = "double"
-    else:
-        profit_mode = "single"
-    return profit_mode
-
-
 @app.route("/calculate_profit")
 def get_profit():
-    profit_calculated, final_numbers = generate_numbers()
-    session["first_number"] = final_numbers[0]
-    session["second_number"] = final_numbers[1]
-    session["third_number"] = final_numbers[2]
-    session["profit_calculated"] = profit_calculated
-    session["profit_calculated"] = round(session["profit_calculated"], 2)
-    session["career_spins"] += 1
-    session["credit_safe"] += session["profit_calculated"]
-    session["effectiv_profit"] = session["profit_calculated"] - session["money_bet"]
-    if session["effectiv_profit"] >= 0:
-        session["career_profit"] += session["effectiv_profit"]
-        session["balance"] = "profit"
-        session["balance_expression"] = "Win!"
-        session["balance_expression_2"] = "won"
-        session["balance_amount"] = session["effectiv_profit"]
-    else:
-        session["balance"] = "loss"
-        session["balance_expression"] = "Loss."
-        session["balance_expression_2"] = "lost"
-        session["balance_amount"] = session["effectiv_profit"] * -1
-
-    balance_amount = session["balance_amount"]
-    balance_amount = round(balance_amount, 2)
-    balance = session["balance"]
-    for confs in PROFIT_OUTPUT[balance]:
-        if session["effectiv_profit"] >= confs["threshold"]:
-            session["expression"] = confs["expression"]
-            break
+    get_calculated_profit()
+    get_balance_expressions()
     return redirect(url_for("random_numbers"))
+
+
+@app.route("/random_numbers")
+def random_numbers():
+    return render_template(
+        "random_numbers.html",
+        first_number=session["first_number"],
+        second_number=session["second_number"],
+        third_number=session["third_number"],
+        credit_safe=session["credit_safe"],
+        balance=session["balance"],
+        effectiv_profit=session["effectiv_profit"],
+        balance_expression=session["balance_expression"],
+        balance_amount=session["balance_amount"],
+        balance_expression_2=session["balance_expression_2"],
+    )
 
 
 @app.route("/career_stats")
@@ -765,10 +694,88 @@ def calculate_profit(profit_mode):
     return profit_calculated
 
 
+def halve_credit_safe():
+    half_credit_safe = session["credit_safe"] / 2
+    half_credit_safe = f"{half_credit_safe:.0f}"
+    return half_credit_safe
+
+
+def generate_numbers():
+    my_savestate = Savestate(session["savestate_id"])
+    session["credit_safe"] -= session["money_bet"]
+    luck = 1
+    if my_savestate.items is not None:
+        for item in my_savestate.items:
+            if issubclass(type(item), LuckModifier):
+                luck = item.modify_luck(luck)
+    diff_profits = []
+    diff_numbers = []
+    while luck > 0:
+        numbers = generate_numbers_once()
+        profit_mode = get_profit_mode(numbers)
+        profit_calculated = calculate_profit(profit_mode)
+        diff_numbers.append(numbers)
+        diff_profits.append(profit_calculated)
+        luck -= 1
+    index = diff_profits.index(max(diff_profits))
+    final_profit = diff_profits[index]
+    final_numbers = diff_numbers[index]
+    return final_profit, final_numbers
+
+
+def generate_numbers_once():
+    first_number = session["first_number"] = random.randint(1, 9)
+    second_number = session["second_number"] = random.randint(1, 9)
+    third_number = session["third_number"] = random.randint(1, 9)
+    numbers = [first_number, second_number, third_number]
+    return numbers
+
+
+def get_profit_mode(numbers):
+    if all(x == numbers[0] for x in numbers):
+        profit_mode = "triple"
+    elif (
+        numbers[0] == numbers[1] or numbers[0] == numbers[2] or numbers[1] == numbers[2]
+    ):
+        profit_mode = "double"
+    else:
+        profit_mode = "single"
+    return profit_mode
+
+
+def get_calculated_profit():
+    profit_calculated, final_numbers = generate_numbers()
+    session["first_number"] = final_numbers[0]
+    session["second_number"] = final_numbers[1]
+    session["third_number"] = final_numbers[2]
+    session["profit_calculated"] = profit_calculated
+    session["profit_calculated"] = round(session["profit_calculated"], 2)
+    session["career_spins"] += 1
+    session["credit_safe"] += session["profit_calculated"]
+    session["effectiv_profit"] = session["profit_calculated"] - session["money_bet"]
+
+
+def get_balance_expressions():
+    if session["effectiv_profit"] >= 0:
+        session["career_profit"] += session["effectiv_profit"]
+        session["balance"] = "profit"
+        session["balance_expression"] = "Win!"
+        session["balance_expression_2"] = "won"
+        session["balance_amount"] = session["effectiv_profit"]
+    else:
+        session["balance"] = "loss"
+        session["balance_expression"] = "Loss."
+        session["balance_expression_2"] = "lost"
+        session["balance_amount"] = session["effectiv_profit"] * -1
+
+    balance_amount = session["balance_amount"]
+    balance_amount = round(balance_amount, 2)
+    balance = session["balance"]
+    for confs in PROFIT_OUTPUT[balance]:
+        if session["effectiv_profit"] >= confs["threshold"]:
+            session["expression"] = confs["expression"]
+            break
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=8080)
-
-
-# for modifier in store:
-#    if issubclass(modifier, JackpotModifier):
-#        jackpot = modifier.modify_jackpot(jackpot)
