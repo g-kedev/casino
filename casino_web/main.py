@@ -73,6 +73,28 @@ class Item(ABC):
         return item_dict
 
 
+class User:
+    @db_decorator_class
+    def __init__(self, cur, id):
+        self.id = id
+        result = cur.execute(
+            "SELECT id, username FROM users WHERE id = ?", (self.id)
+        ).fetchone()
+        self.name = result[1]
+
+    @classmethod
+    @db_decorator
+    def get_or_create(cur, username):
+        cur.execute("SELECT username, id FROM users WHERE username = ?", (username,))
+        user_data = cur.fetchone()
+        if not user_data:
+            cur.execute("INSERT INTO users (username) VALUES (?)", (username,))
+            id = cur.lastrowid
+        else:
+            id = user_data[1]
+        return User(id)
+
+
 class Savestate:
     @db_decorator_class
     def __init__(self, cur, id):
@@ -242,16 +264,17 @@ SLUG_CLASS_MAP = {
 }
 
 
-store = [
-    # make for loop in jinja with for item in store: item.name, item.price, item.description etc.
-    GoldenTicket,
-    GoldenStatue,
-    Clover,
-    VIPMembership,
-    WeakLuckCharm,
-    StrongLuckCharm,
-    GoldenToilet,
-]
+class Shop:
+    store = [
+        GoldenTicket,
+        GoldenStatue,
+        Clover,
+        VIPMembership,
+        WeakLuckCharm,
+        StrongLuckCharm,
+        GoldenToilet,
+    ]
+
 
 app = Flask(__name__)
 SECRET_KEY = os.getenv("SECRET_KEY")
@@ -541,18 +564,8 @@ def non_valid_username():
 
 @app.route("/load_user")
 def load_user():
-    db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-    with sqlite3.connect(db_path) as connection:
-        cur = connection.cursor()
-        cur.execute(
-            "SELECT username FROM users WHERE username = ?", (session["username"],)
-        )
-        user_data = cur.fetchone()
-        if not user_data:
-            cur.execute(
-                "INSERT INTO users (username) VALUES (?)", (session["username"],)
-            )
-        return redirect(url_for("choose_game_mode"))
+    User.get_or_create(session["username"])
+    return redirect(url_for("choose_game_mode"))
 
 
 @app.route("/no_savestate")
@@ -673,7 +686,9 @@ def name_savestate(cur):
 
 @app.route("/shop")
 def open_shop():
-    return render_template("shop.html", shop=store, credit_safe=session["credit_safe"])
+    return render_template(
+        "shop.html", shop=Shop.store, credit_safe=session["credit_safe"]
+    )
 
 
 @app.route("/buy_item", methods=["POST"])
@@ -707,7 +722,7 @@ def buy_item_sure(cur):
                 if session["item_slug"] == item.slug:
                     return render_template(
                         "item_already_bought.html",
-                        shop=store,
+                        shop=Shop.store,
                         credit_safe=session["credit_safe"],
                     )
             session["credit_safe"] -= session["item_price"]
