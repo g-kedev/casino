@@ -73,6 +73,28 @@ class Item(ABC):
         return item_dict
 
 
+class User:
+    @db_decorator_class
+    def __init__(self, cur, id):
+        self.id = id
+        result = cur.execute(
+            "SELECT id, username FROM users WHERE id = ?", (self.id)
+        ).fetchone()
+        self.name = result[1]
+
+    @classmethod
+    @db_decorator
+    def get_or_create(cur, username):
+        cur.execute("SELECT username, id FROM users WHERE username = ?", (username,))
+        user_data = cur.fetchone()
+        if not user_data:
+            cur.execute("INSERT INTO users (username) VALUES (?)", (username,))
+            id = cur.lastrowid
+        else:
+            id = user_data[1]
+        return User(id)
+
+
 class Savestate:
     @db_decorator_class
     def __init__(self, cur, id):
@@ -242,16 +264,17 @@ SLUG_CLASS_MAP = {
 }
 
 
-store = [
-    # make for loop in jinja with for item in store: item.name, item.price, item.description etc.
-    GoldenTicket,
-    GoldenStatue,
-    Clover,
-    VIPMembership,
-    WeakLuckCharm,
-    StrongLuckCharm,
-    GoldenToilet,
-]
+class Shop:
+    store = [
+        GoldenTicket,
+        GoldenStatue,
+        Clover,
+        VIPMembership,
+        WeakLuckCharm,
+        StrongLuckCharm,
+        GoldenToilet,
+    ]
+
 
 app = Flask(__name__)
 SECRET_KEY = os.getenv("SECRET_KEY")
@@ -293,22 +316,6 @@ def big_increase_credits():
 def reset_credits():
     session["credit_safe"] = 0
     return render_template("game.html", credit_safe=session["credit_safe"])
-
-
-@app.route("/random_numbers")
-def random_numbers():
-    return render_template(
-        "random_numbers.html",
-        first_number=session["first_number"],
-        second_number=session["second_number"],
-        third_number=session["third_number"],
-        credit_safe=session["credit_safe"],
-        balance=session["balance"],
-        effectiv_profit=session["effectiv_profit"],
-        balance_expression=session["balance_expression"],
-        balance_amount=session["balance_amount"],
-        balance_expression_2=session["balance_expression_2"],
-    )
 
 
 @app.route("/place_bet")
@@ -377,9 +384,7 @@ def all_in():
 
 @app.route("/bet_half_in")
 def half_in():
-    session["half_credit_safe"] = session["credit_safe"] / 2
-    half_credit_safe = session["half_credit_safe"]
-    half_credit_safe = f"{half_credit_safe:.0f}"
+    half_credit_safe = halve_credit_safe()
     return render_template(
         "bet_half_in.html",
         credit_safe=session["credit_safe"],
@@ -392,80 +397,27 @@ def choose_game_mode():
     return render_template("game_mode.html")
 
 
-def generate_numbers():
-    my_savestate = Savestate(session["savestate_id"])
-    session["credit_safe"] -= session["money_bet"]
-    luck = 1
-    if my_savestate.items is not None:
-        for item in my_savestate.items:
-            if issubclass(type(item), LuckModifier):
-                luck = item.modify_luck(luck)
-    diff_profits = []
-    diff_numbers = []
-    while luck > 0:
-        numbers = generate_numbers_once()
-        profit_mode = get_profit_mode(numbers)
-        profit_calculated = calculate_profit(profit_mode)
-        diff_numbers.append(numbers)
-        diff_profits.append(profit_calculated)
-        luck -= 1
-    index = diff_profits.index(max(diff_profits))
-    final_profit = diff_profits[index]
-    final_numbers = diff_numbers[index]
-    return final_profit, final_numbers
-
-
-def generate_numbers_once():
-    first_number = session["first_number"] = random.randint(1, 9)
-    second_number = session["second_number"] = random.randint(1, 9)
-    third_number = session["third_number"] = random.randint(1, 9)
-    numbers = [first_number, second_number, third_number]
-    return numbers
-
-
-def get_profit_mode(numbers):
-    if all(x == numbers[0] for x in numbers):
-        profit_mode = "triple"
-    elif (
-        numbers[0] == numbers[1] or numbers[0] == numbers[2] or numbers[1] == numbers[2]
-    ):
-        profit_mode = "double"
-    else:
-        profit_mode = "single"
-    return profit_mode
-
-
 @app.route("/calculate_profit")
 def get_profit():
-    profit_calculated, final_numbers = generate_numbers()
-    session["first_number"] = final_numbers[0]
-    session["second_number"] = final_numbers[1]
-    session["third_number"] = final_numbers[2]
-    session["profit_calculated"] = profit_calculated
-    session["profit_calculated"] = round(session["profit_calculated"], 2)
-    session["career_spins"] += 1
-    session["credit_safe"] += session["profit_calculated"]
-    session["effectiv_profit"] = session["profit_calculated"] - session["money_bet"]
-    if session["effectiv_profit"] >= 0:
-        session["career_profit"] += session["effectiv_profit"]
-        session["balance"] = "profit"
-        session["balance_expression"] = "Win!"
-        session["balance_expression_2"] = "won"
-        session["balance_amount"] = session["effectiv_profit"]
-    else:
-        session["balance"] = "loss"
-        session["balance_expression"] = "Loss."
-        session["balance_expression_2"] = "lost"
-        session["balance_amount"] = session["effectiv_profit"] * -1
-
-    balance_amount = session["balance_amount"]
-    balance_amount = round(balance_amount, 2)
-    balance = session["balance"]
-    for confs in PROFIT_OUTPUT[balance]:
-        if session["effectiv_profit"] >= confs["threshold"]:
-            session["expression"] = confs["expression"]
-            break
+    get_calculated_profit()
+    get_balance_expressions()
     return redirect(url_for("random_numbers"))
+
+
+@app.route("/random_numbers")
+def random_numbers():
+    return render_template(
+        "random_numbers.html",
+        first_number=session["first_number"],
+        second_number=session["second_number"],
+        third_number=session["third_number"],
+        credit_safe=session["credit_safe"],
+        balance=session["balance"],
+        effectiv_profit=session["effectiv_profit"],
+        balance_expression=session["balance_expression"],
+        balance_amount=session["balance_amount"],
+        balance_expression_2=session["balance_expression_2"],
+    )
 
 
 @app.route("/career_stats")
@@ -541,18 +493,8 @@ def non_valid_username():
 
 @app.route("/load_user")
 def load_user():
-    db_path = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-    with sqlite3.connect(db_path) as connection:
-        cur = connection.cursor()
-        cur.execute(
-            "SELECT username FROM users WHERE username = ?", (session["username"],)
-        )
-        user_data = cur.fetchone()
-        if not user_data:
-            cur.execute(
-                "INSERT INTO users (username) VALUES (?)", (session["username"],)
-            )
-        return redirect(url_for("choose_game_mode"))
+    User.get_or_create(session["username"])
+    return redirect(url_for("choose_game_mode"))
 
 
 @app.route("/no_savestate")
@@ -673,7 +615,9 @@ def name_savestate(cur):
 
 @app.route("/shop")
 def open_shop():
-    return render_template("shop.html", shop=store, credit_safe=session["credit_safe"])
+    return render_template(
+        "shop.html", shop=Shop.store, credit_safe=session["credit_safe"]
+    )
 
 
 @app.route("/buy_item", methods=["POST"])
@@ -707,7 +651,7 @@ def buy_item_sure(cur):
                 if session["item_slug"] == item.slug:
                     return render_template(
                         "item_already_bought.html",
-                        shop=store,
+                        shop=Shop.store,
                         credit_safe=session["credit_safe"],
                     )
             session["credit_safe"] -= session["item_price"]
@@ -750,10 +694,88 @@ def calculate_profit(profit_mode):
     return profit_calculated
 
 
+def halve_credit_safe():
+    half_credit_safe = session["credit_safe"] / 2
+    half_credit_safe = f"{half_credit_safe:.0f}"
+    return half_credit_safe
+
+
+def generate_numbers():
+    my_savestate = Savestate(session["savestate_id"])
+    session["credit_safe"] -= session["money_bet"]
+    luck = 1
+    if my_savestate.items is not None:
+        for item in my_savestate.items:
+            if issubclass(type(item), LuckModifier):
+                luck = item.modify_luck(luck)
+    diff_profits = []
+    diff_numbers = []
+    while luck > 0:
+        numbers = generate_numbers_once()
+        profit_mode = get_profit_mode(numbers)
+        profit_calculated = calculate_profit(profit_mode)
+        diff_numbers.append(numbers)
+        diff_profits.append(profit_calculated)
+        luck -= 1
+    index = diff_profits.index(max(diff_profits))
+    final_profit = diff_profits[index]
+    final_numbers = diff_numbers[index]
+    return final_profit, final_numbers
+
+
+def generate_numbers_once():
+    first_number = session["first_number"] = random.randint(1, 9)
+    second_number = session["second_number"] = random.randint(1, 9)
+    third_number = session["third_number"] = random.randint(1, 9)
+    numbers = [first_number, second_number, third_number]
+    return numbers
+
+
+def get_profit_mode(numbers):
+    if all(x == numbers[0] for x in numbers):
+        profit_mode = "triple"
+    elif (
+        numbers[0] == numbers[1] or numbers[0] == numbers[2] or numbers[1] == numbers[2]
+    ):
+        profit_mode = "double"
+    else:
+        profit_mode = "single"
+    return profit_mode
+
+
+def get_calculated_profit():
+    profit_calculated, final_numbers = generate_numbers()
+    session["first_number"] = final_numbers[0]
+    session["second_number"] = final_numbers[1]
+    session["third_number"] = final_numbers[2]
+    session["profit_calculated"] = profit_calculated
+    session["profit_calculated"] = round(session["profit_calculated"], 2)
+    session["career_spins"] += 1
+    session["credit_safe"] += session["profit_calculated"]
+    session["effectiv_profit"] = session["profit_calculated"] - session["money_bet"]
+
+
+def get_balance_expressions():
+    if session["effectiv_profit"] >= 0:
+        session["career_profit"] += session["effectiv_profit"]
+        session["balance"] = "profit"
+        session["balance_expression"] = "Win!"
+        session["balance_expression_2"] = "won"
+        session["balance_amount"] = session["effectiv_profit"]
+    else:
+        session["balance"] = "loss"
+        session["balance_expression"] = "Loss."
+        session["balance_expression_2"] = "lost"
+        session["balance_amount"] = session["effectiv_profit"] * -1
+
+    balance_amount = session["balance_amount"]
+    balance_amount = round(balance_amount, 2)
+    balance = session["balance"]
+    for confs in PROFIT_OUTPUT[balance]:
+        if session["effectiv_profit"] >= confs["threshold"]:
+            session["expression"] = confs["expression"]
+            break
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=8080)
-
-
-# for modifier in store:
-#    if issubclass(modifier, JackpotModifier):
-#        jackpot = modifier.modify_jackpot(jackpot)
