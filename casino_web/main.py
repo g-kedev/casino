@@ -441,7 +441,7 @@ def load_score(cur):
         elif "troll-button" in request.form:
             session["game_mode"] = "troll"
         cur.execute(
-            "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+            "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
             (session["username"], session["game_mode"]),
         )
         savestates = cur.fetchall()
@@ -510,7 +510,7 @@ def load_delete_savestate(cur):
         if "delete-button" in request.form:
             session["savestate_id"] = request.form["savestate"]
             cur.execute(
-                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                 (session["username"], session["game_mode"]),
             )
             savestates = cur.fetchall()
@@ -539,14 +539,14 @@ def load_delete_savestate(cur):
                 "DELETE FROM savestate WHERE id = ?", (session["savestate_id"],)
             )
             cur.execute(
-                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                 (session["username"], session["game_mode"]),
             )
             savestates = cur.fetchall()
             return render_template("show_savestate.html", savestates=savestates)
         elif "keep-button" in request.form:
             cur.execute(
-                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                 (session["username"], session["game_mode"]),
             )
             savestates = cur.fetchall()
@@ -565,7 +565,7 @@ def test():
 def create_savestate(cur):
     if request.method == "POST":
         cur.execute(
-            "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+            "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
             (session["username"], session["game_mode"]),
         )
         savestates = cur.fetchall()
@@ -580,13 +580,13 @@ def name_savestate(cur):
             # create new savestate and name it
             savestate_name = request.form["savestate_name"]
             cur.execute(
-                "SELECT user_ID FROM users WHERE username = ?",
+                "SELECT id FROM users WHERE username = ?",
                 (session["username"],),
             )
             data = cur.fetchone()
             user_ID = data[0]
             cur.execute(
-                "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                 (session["username"], session["game_mode"]),
             )
             savestates = cur.fetchall()
@@ -602,7 +602,7 @@ def name_savestate(cur):
                 )
         elif "cancel" in request.form:
             cur.execute(
-                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.user_ID = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                 (session["username"], session["game_mode"]),
             )
             savestates = cur.fetchall()
@@ -672,6 +672,19 @@ def buy_item_sure(cur):
         return redirect(url_for("open_shop"))
     else:
         return "missing form value", 400
+
+
+@db_decorator
+def db_auto_create(cur):
+    cur.execute(
+        "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL)"
+    )
+    cur.execute(
+        "CREATE TABLE IF NOT EXISTS savestate (id INTEGER PRIMARY KEY AUTOINCREMENT, user_ID INTEGER REFERENCES users, mode TEXT NOT NULL, balance REAL NOT NULL DEFAULT 0, career_profit REAL NOT NULL DEFAULT 0, career_spins INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT' ')"
+    )
+    cur.execute(
+        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, savestate_id INTEGER REFERENCES savestate, item TEXT)"
+    )
 
 
 # functions
@@ -772,4 +785,5 @@ def get_balance_expressions():
 
 
 if __name__ == "__main__":
+    db_auto_create()
     app.run(debug=True, port=8080)
