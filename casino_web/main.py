@@ -642,9 +642,7 @@ def buy_item():
 @app.post("/buy_item_sure")
 @db_decorator
 def buy_item_sure(cur):
-    mysavestate = Savestate(
-        session["savestate_id"]
-    )  # mysavestate.price, mysavestate=Savestate(session["savestate_id"])
+    mysavestate = Savestate(session["savestate_id"])
     if "accept" in request.form:
         if session["credit_safe"] > session["item_price"]:
             for item in mysavestate.items:
