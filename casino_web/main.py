@@ -74,13 +74,9 @@ class Item(ABC):
 
 
 class User:
-    @db_decorator_class
-    def __init__(self, cur, id):
+    def __init__(self, id, username):
         self.id = id
-        result = cur.execute(
-            "SELECT id, username FROM users WHERE id = ?", (self.id)
-        ).fetchone()
-        self.name = result[1]
+        self.name = username
 
     @staticmethod
     @db_decorator
@@ -92,7 +88,7 @@ class User:
             id = cur.lastrowid
         else:
             id = user_data[1]
-        return User(id)
+        return User(id, username)
 
 
 class Savestate:
