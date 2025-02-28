@@ -82,7 +82,7 @@ class User:
         ).fetchone()
         self.name = result[1]
 
-    @classmethod
+    @staticmethod
     @db_decorator
     def get_or_create(cur, username):
         cur.execute("SELECT username, id FROM users WHERE username = ?", (username,))
