@@ -1,17 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Game Mode</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
-    <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
+{% extends 'base.html' %}
+{% block style %}
     <style>
         body{
             height: 100%;
             transition: all 2s;
-            background-color: #333;
         }
         .all_elements{
             display: flex;
@@ -76,19 +68,17 @@
             }
         }
     </style>
-</head>
-<body>
-    <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
-    <script src="music.js"></script>
-<div class="all_elements">
-   <p class="title">Choose a Game mode</p>
-   <form method="POST" action="/load_score">
-   <div class="all_buttons">
-    <button type="submit" class="default-buttons" name="normal-button">normal</button>
-    <button type="submit" class="default-buttons hardcore-button" name="hardcore-button" id="hardcore-button-id">hardcore</button>
-    <button type="submit" class="default-buttons troll-button" name="troll-button">troll</button>
-   </div>
-   </form>
-</div>
-</body>
-</html>
+    {{ super() }}
+{% endblock %}
+{% block content %}
+    <div class="all_elements">
+        <p class="title">Choose a Game mode</p>
+        <form method="POST" action="/load_score">
+        <div class="all_buttons">
+            <button type="submit" class="default-buttons" name="normal-button">normal</button>
+            <button type="submit" class="default-buttons hardcore-button" name="hardcore-button" id="hardcore-button-id">hardcore</button>
+            <button type="submit" class="default-buttons troll-button" name="troll-button">troll</button>
+        </div>
+        </form>
+    </div>
+{% endblock %}
