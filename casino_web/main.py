@@ -305,7 +305,7 @@ def decrease_credits():
 @app.route("/big_increase")
 def big_increase_credits():
     session["credit_safe"] += 10000000000000000000000000000000000
-    return render_template("/game.html", credit_safe=session["credit_safe"])
+    return render_template("game.html", credit_safe=session["credit_safe"])
 
 
 @app.route("/reset")
