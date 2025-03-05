@@ -74,15 +74,11 @@ class Item(ABC):
 
 
 class User:
-    @db_decorator_class
-    def __init__(self, cur, id):
+    def __init__(self, id, username):
         self.id = id
-        result = cur.execute(
-            "SELECT id, username FROM users WHERE id = ?", (self.id)
-        ).fetchone()
-        self.name = result[1]
+        self.name = username
 
-    @classmethod
+    @staticmethod
     @db_decorator
     def get_or_create(cur, username):
         cur.execute("SELECT username, id FROM users WHERE username = ?", (username,))
@@ -92,7 +88,7 @@ class User:
             id = cur.lastrowid
         else:
             id = user_data[1]
-        return User(id)
+        return User(id, username)
 
 
 class Savestate:
@@ -642,9 +638,7 @@ def buy_item():
 @app.post("/buy_item_sure")
 @db_decorator
 def buy_item_sure(cur):
-    mysavestate = Savestate(
-        session["savestate_id"]
-    )  # mysavestate.price, mysavestate=Savestate(session["savestate_id"])
+    mysavestate = Savestate(session["savestate_id"])
     if "accept" in request.form:
         if session["credit_safe"] > session["item_price"]:
             for item in mysavestate.items:
