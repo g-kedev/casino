@@ -445,10 +445,7 @@ def load_score(cur):
             (session["username"], session["game_mode"]),
         )
         savestates = cur.fetchall()
-
-    if savestates:
-        return render_template("show_savestate.html", savestates=savestates)
-    return render_template("no_savestate.html")
+    return render_template("show_savestate.html", savestates=savestates)
 
 
 @app.route("/save_score")

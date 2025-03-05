@@ -93,28 +93,30 @@
     <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
     <script src="music.js"></script>
 <div class="all-savestates">
-    {% for savestate in savestates %}
-    <form method="POST" action="/load_delete_savestate">
-    <input type="hidden" name="savestate" value="{{savestate[0]}}"/>
-    <div class="one-savestate">
-        <div class="top-container">
-            <button type="submit" class="default-buttons savestate" name="savestate_name" value="{{savestate[2]}}">
-                <div class="savestate-name-container">
-                    <p class="savestate-name">{{savestate[2]}}</p>
-                </div>
-            </button>
-            <div class="delete-button-container">
-                <button type="submit" class="default-buttons delete-button" name="delete-button">
-                    <img class="delete-button-img" alt="trash-button">
+    {% if savestates %}
+        {% for savestate in savestates %}
+        <form method="POST" action="/load_delete_savestate">
+        <input type="hidden" name="savestate" value="{{savestate[0]}}"/>
+        <div class="one-savestate">
+            <div class="top-container">
+                <button type="submit" class="default-buttons savestate" name="savestate_name" value="{{savestate[2]}}">
+                    <div class="savestate-name-container">
+                        <p class="savestate-name">{{savestate[2]}}</p>
+                    </div>
                 </button>
+                <div class="delete-button-container">
+                    <button type="submit" class="default-buttons delete-button" name="delete-button">
+                        <img class="delete-button-img" alt="trash-button">
+                    </button>
+                </div>
+            </div>
+            <div class="savestate-balance-container">
+                <p class="savestate-balance">Balance: {{savestate[1]}} GKcredits</p>
             </div>
         </div>
-        <div class="savestate-balance-container">
-            <p class="savestate-balance">Balance: {{savestate[1]}} GKcredits</p>
-        </div>
-    </div>
-    </form>
-    {% endfor %}
+        </form>
+        {% endfor %}
+    {% endif %}
 </div>
 <form method="post" action="/create_savestate">
     <div class="bottom-div">
