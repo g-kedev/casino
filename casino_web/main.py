@@ -372,8 +372,8 @@ def all_in():
     credit_safe = session["credit_safe"]
     all_in_bet = math.floor(credit_safe)
     return render_template(
-        "bet_all_in.html",
-        credit_safe_bet=all_in_bet,
+        "place_bet.html",
+        bet=all_in_bet,
         credit_safe=session["credit_safe"],
     )
 
@@ -382,9 +382,9 @@ def all_in():
 def half_in():
     half_credit_safe = halve_credit_safe()
     return render_template(
-        "bet_half_in.html",
+        "place_bet.html",
         credit_safe=session["credit_safe"],
-        half_credit_safe=half_credit_safe,
+        bet=half_credit_safe,
     )
 
 
