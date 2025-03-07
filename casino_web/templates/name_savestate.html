@@ -1,36 +1,11 @@
 {% extends 'show_savestate.html' %}
 {% block style%}
-    <style>
-        .inbox-text{
-            margin-top: 20vh;
-            font-size: 3vh;
-        }
-        .delete-alert{
-            position: fixed;
-            background: #333;
-            color: #777;
-            z-index: 1000;
-            height: 50vh;
-            width: 50vw;
-            transform: translate(-50%, -50%);
-            font-size: 2vh;
-            top: 50%;
-            left: 50%;
-            border-color: #DDA520;
-            text-align: center;
-        }
-        .savestate_name{
-            background-color: #333;
-            border-color: #DDA520;
-            color: #777;
-        }
-    </style>
     {{ super() }}
 {% endblock %}
 {% block content %}
 <form method="POST" action="/name_savestate">
 <div class="delete-alert">
-    <div class="inbox-text">
+    <div class="name-savestate-inbox-text">
         <p>Name your savestate:</p>
         <input type="text" name="savestate_name" id="savestate_name" maxlength="20">
         <button name="accept" class="default-buttons">Accept</button>

@@ -5,67 +5,9 @@
             height: 100%;
             transition: all 2s;
         }
-        .all_elements{
-            display: flex;
-            flex-direction: column;
-        }
-        .game_mode_title{
-            text-align: center;
-            font-size: 4vw;
-            color: #DAA520;
-            margin-top: 9vw;
-        }
-        .all_buttons{
-            position: fixed;
-            display: flex;
-            flex-direction: column;
-            top: 17vw;
-            left: 42vw;
-            text-align: center;
-            gap: 8px;
-        }
+        
         .default-buttons {
             font-size: 2.3vw;
-        }
-        .hardcore-button:hover{
-            animation: fire 1.5s alternate infinite;
-            color: white;
-        }
-        body:has(.hardcore-button:hover){
-            transition: all 2s;
-            background-color: black;
-        }
-        .troll-button:hover{
-            animation: rotate 0.5s linear infinite;
-        }
-        .troll-button:hover body{
-            animation: randomColor infinite;
-        }
-        @keyframes fire {
-            from {
-                background-color: #8B0000;
-            }
-            to {
-                background-color: #FF0000;
-            }
-            to {
-                background-color: #FF4500;
-            }
-        }
-        @keyframes randomColor {
-            0% { background-color: hsl(0, 100%, 50%); }   /* Rot */
-            25% { background-color: hsl(90, 100%, 50%); }  /* Grün */
-            50% { background-color: hsl(180, 100%, 50%); } /* Blau */
-            75% { background-color: hsl(270, 100%, 50%); } /* Lila */
-            100% { background-color: hsl(360, 100%, 50%); } /* Rot */
-        }
-        @keyframes rotate{
-            from{
-                transform: rotate(0deg);
-            }
-            to{
-                transform: rotate(360deg);
-            }
         }
     </style>
     {{ super() }}

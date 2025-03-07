@@ -1,34 +1,5 @@
 {% extends 'get_username.html' %}
 {% block style %}
-    <style>
-        .alert {
-            padding: 20px;
-            background-color: #f44336;
-            color: white;
-            position: fixed;
-            z-index: 5;
-            width: 500px;
-            right: 0px;
-            top: 0px;
-            text-align: center;
-        }
-        .close_button {
-            margin-left: 15px;
-            color: white;
-            font-weight: bold;
-            float: right;
-            font-size: 35px;
-            line-height: 20px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-        .close_button:hover {
-            color: black;
-        }
-        .non_valid_text {
-            font-size: 35px;
-        }
-    </style>
     {{ super() }}
 {% endblock %}
 {% block content %}
