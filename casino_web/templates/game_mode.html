@@ -9,7 +9,7 @@
             display: flex;
             flex-direction: column;
         }
-        .title{
+        .game_mode_title{
             text-align: center;
             font-size: 4vw;
             color: #DAA520;
@@ -72,7 +72,7 @@
 {% endblock %}
 {% block content %}
     <div class="all_elements">
-        <p class="title">Choose a Game mode</p>
+        <p class="game_mode_title">Choose a Game mode</p>
         <form method="POST" action="/load_score">
         <div class="all_buttons">
             <button type="submit" class="default-buttons" name="normal-button">normal</button>

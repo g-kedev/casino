@@ -14,14 +14,14 @@
         .no-underline{
             text-decoration: none;
         }
-        .button-image {
+        .options_button_image{
             width: 80px;
             height: 80px;
             content: url("../static/settings_icon_edited_light_grey.png");
             transition: all 1s;
             transform: rotate(0deg) scale(1);
         }
-        .image-button{
+        .options_button_game{
             position: fixed;
             border: None;
             background: None;
@@ -41,7 +41,7 @@
 
 {% endblock %}
 {% block content %}
-    <a href="/options_game"><button class="image-button"><img alt="button-image" class="button-image"></button></a>
+    <a href="/options_game"><button class="options_button_game"><img alt="options_button_image" class="options_button_image"></button></a>
     <div class="options_container">
         <a href="{{ url_for('big_increase_credits') }}"><button class="default-buttons">+10000000000000000000000000000000000 GKcredits</button></a>
         <a href="{{ url_for('increase_credits') }}"><button class="default-buttons">+100 GKcredits</button></a>
