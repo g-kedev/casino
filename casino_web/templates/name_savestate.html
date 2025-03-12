@@ -1,67 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Validate Bet</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
-    <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
+{% extends 'show_savestate.html' %}
+{% block style%}
     <style>
-        .savestate{
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            height: 80px;
-            width: auto;
-            gap: 5px;
-        }
-        .savestate-number{
-            border: 2px solid #777;
-            padding-left: 2px;
-            padding-right: 2px;
-            padding-bottom: 10px;
-            padding-top: 10px;
-
-        }
-        .button-image {
-            width: 125px;
-            height: 125px;
-        }
-        .image-button{
-            position: fixed;
-            border: None;
-            background: None;
-            cursor: pointer;
-            margin-left:46vw;
-            bottom: 0.8vh;
-        }
-        .one-savestate{
-            display: flex;
-            flex-direction: row;
-            z-index: 2;
-            margin-top: 5vh;
-        }
-        img{
-            height: 55px;
-            width: min-content;
-        }
-        .all-savestates{
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 12vh;
-            overflow-y: auto;
-        }
-        .bottom-div{
-            position: fixed;
-            background-color: #2C2C2C;
-            width: 100%;
-            height: 11vh;
-            bottom: 0px;
-            z-index: 1000;
-        }
         .inbox-text{
             margin-top: 20vh;
             font-size: 3vh;
@@ -80,36 +19,15 @@
             border-color: #DDA520;
             text-align: center;
         }
-        .back-button{
-            text-decoration: underline;
-        }
         .savestate_name{
             background-color: #333;
             border-color: #DDA520;
             color: #777;
         }
     </style>
-</head>
-<body>
-    <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
-    <script src="music.js"></script>
-<a class="default-buttons back-button">Back</a>
-<div class="all-savestates">
-    {% for savestate in savestates %}
-    <form method="POST" action="/load_delete_savestate">
-    <input type="hidden" name="savestate" value="{{savestate[0]}}"/>
-    <div class="one-savestate">
-        <button type="submit" class="default-buttons" name="load-button">
-            <div class="savestate">
-                <p class="savestate-number">{{savestate[6]}}</p>
-                <p class="savestate-balance">Balance: {{savestate[1]}} GKcredits</p>
-            </div>
-        </button>
-        <button type="submit" class="default-buttons" name="delete-button"><img src="../static/trash_icon.png" alt="trash-button"></button>
-    </div>
-    </form>
-    {% endfor %}
-</div>
+    {{ super() }}
+{% endblock %}
+{% block content %}
 <form method="POST" action="/name_savestate">
 <div class="delete-alert">
     <div class="inbox-text">
@@ -120,9 +38,7 @@
     </div>
 </div>
 </form>
-    <div class="bottom-div">
-        <button class="image-button"></div><img src="../static/plus_button_dark.png" alt="button-image" class="button-image"></button>
-        <a class="default-buttons back-button">Back</a>
-    </div>
-</body>
-</html>
+
+{{ super() }} 
+
+{% endblock %}

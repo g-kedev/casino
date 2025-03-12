@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block header %}
+  <p class="display_credits">Balance: {{ credit_safe }} GKcredits</p> 
+{% endblock %}
+{% block style %}
+  <style>
+      .display_credits{
+          position: absolute;
+          top: 0.35vw;
+          left: 0.35vw;
+          width: auto;
+          border: 2px solid #777;
+          font-size: 1vw;
+          padding: 7px 3px;
+          color: #777;
+      }
+      .continue-button {
+          position: fixed;
+          bottom: 0.85vw;
+          right: 0.75vw;
+      }
+
+      .back-button{
+          position: fixed;
+          bottom: 0.85vw;
+          left: 0.75vw;
+          width: auto;
+      }
+  </style>
+{% endblock %}

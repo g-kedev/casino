@@ -1,33 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Validate Bet</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
-    <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
+{% extends 'get_username.html' %}
+{% block style %}
     <style>
-        .username_input_box{
-            background: #333;
-            margin-left: 36vw;
-            margin-top: 40vh;
-            font-size: 3vh;
-            color: #777;
-            border-color: #777;
-            font-size: 3vh;
-            width: auto;
-        }
-        .boxes{
-            display: flex;
-            flex-direction: row;
-        }
-        .input-boxes{
-            justify-content: center;
-        }
-        .next-button{
-            font-size: 2.8vh;
-        }
         .alert {
             padding: 20px;
             background-color: #f44336;
@@ -56,21 +29,12 @@
             font-size: 35px;
         }
     </style>
-</head>
-<body>
-    <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
-    <script src="music.js"></script>
-<div class="alert">
-    <span class="close_button" onclick="this.parentElement.style.display='none'">&times;</span>
-    <p class="non_valid_text">This username is not valid.</p>
-</div>
-<form method="post" action="/validate_username" name="continue-button">
-<div class="boxes">
-    <div class="input-boxes">
-        <input class="username_input_box" name="username" placeholder="username">
-        <input type="submit" class="default-buttons next-button" value="Continue">
+    {{ super() }}
+{% endblock %}
+{% block content %}
+    <div class="alert">
+        <span class="close_button" onclick="this.parentElement.style.display='none'">&times;</span>
+        <p class="non_valid_text">This username is not valid.</p>
     </div>
-</div>
-</form>
-</body>
-</html>
+    {{ super() }}
+{% endblock %}

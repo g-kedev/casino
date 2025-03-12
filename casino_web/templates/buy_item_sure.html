@@ -1,12 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Validate Bet</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
-    <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
+{% extends 'base.html' %}
+{% block style %}
     <style>
         .item_grid{
             display: grid;
@@ -64,37 +57,35 @@
             margin-top: 6vh;
         }
     </style>
-</head>
-<body>
-    <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
-    <script src="music.js"></script>
-<h1 class="title">Welcome to the Shop</h1>
-<div class="container">
-    <div class="item_grid">
-        {% for item in shop%}
-        <div class="item">
-            <form action="/buy_item">
-                <img src="../static/item_imgs/{{ item.img_file }}" alt="item_img">
-                <p class="item_name">{{ item.name }}</p>
-                <p>{{ item.price }} GKcredits</p>
-                <p>({{ item.description }})</p>
-                <button class="default-buttons buy-button">Buy</button>
-            </form>
-        </div>
-        {%endfor%}
-    </div>
-</div>
-<a href="/game" class="default-buttons back-button">Back</a>
-<form method="POST" action="/buy_item_sure">
-    <div class="buy-alert">
-        <div class="inbox-text">
-            <img src="../static/item_imgs/{{ item_img_file }}" alt="item_img">
-            <p>Are you sure you want to buy {{ item_name }}?</p>
-            <button name="accept" class="accept default-buttons">Yes</button>
-            <button name="decline" class="decline default-buttons">No</button>
+    {{ super() }}
+{% endblock %}
+{% block content %}
+    <h1 class="title">Welcome to the Shop</h1>
+    <div class="container">
+        <div class="item_grid">
+            {% for item in shop%}
+            <div class="item">
+                <form action="/buy_item">
+                    <img src="../static/item_imgs/{{ item.img_file }}" alt="item_img">
+                    <p class="item_name">{{ item.name }}</p>
+                    <p>{{ item.price }} GKcredits</p>
+                    <p>({{ item.description }})</p>
+                    <button class="default-buttons buy-button">Buy</button>
+                </form>
+            </div>
+            {%endfor%}
         </div>
     </div>
-<a href="/game" class="default-buttons back-button">Back</a>
-</form>
-</body>
-</html>
+    <a href="/game" class="default-buttons back-button">Back</a>
+    <form method="POST" action="/buy_item_sure">
+        <div class="buy-alert">
+            <div class="inbox-text">
+                <img src="../static/item_imgs/{{ item_img_file }}" alt="item_img">
+                <p>Are you sure you want to buy {{ item_name }}?</p>
+                <button name="accept" class="accept default-buttons">Yes</button>
+                <button name="decline" class="decline default-buttons">No</button>
+            </div>
+        </div>
+    <a href="/game" class="default-buttons back-button">Back</a>
+    </form>
+{% endblock %}

@@ -305,7 +305,7 @@ def decrease_credits():
 @app.route("/big_increase")
 def big_increase_credits():
     session["credit_safe"] += 10000000000000000000000000000000000
-    return render_template("/game.html", credit_safe=session["credit_safe"])
+    return render_template("game.html", credit_safe=session["credit_safe"])
 
 
 @app.route("/reset")
@@ -372,8 +372,8 @@ def all_in():
     credit_safe = session["credit_safe"]
     all_in_bet = math.floor(credit_safe)
     return render_template(
-        "bet_all_in.html",
-        credit_safe_bet=all_in_bet,
+        "place_bet.html",
+        bet=all_in_bet,
         credit_safe=session["credit_safe"],
     )
 
@@ -382,9 +382,9 @@ def all_in():
 def half_in():
     half_credit_safe = halve_credit_safe()
     return render_template(
-        "bet_half_in.html",
+        "place_bet.html",
         credit_safe=session["credit_safe"],
-        half_credit_safe=half_credit_safe,
+        bet=half_credit_safe,
     )
 
 
@@ -445,10 +445,7 @@ def load_score(cur):
             (session["username"], session["game_mode"]),
         )
         savestates = cur.fetchall()
-
-    if savestates:
-        return render_template("show_savestate.html", savestates=savestates)
-    return render_template("no_savestate.html")
+    return render_template("show_savestate.html", savestates=savestates)
 
 
 @app.route("/save_score")

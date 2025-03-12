@@ -1,11 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Numbers</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
-    <link rel="icon" href="{{ url_for('static', filename='coin.ico')}}" type="image/x-icon">
+{% extends 'base_game.html' %}
+{% block title %}Your Numbers{% endblock %}
+{% block style %}
     <style>
         body{
             height: 100%;
@@ -58,28 +53,27 @@
             gap: 0vh;
         }
     </style>
-</head>
-<body>
-    <audio class="background-music" loop><source src="../static/music/jazz-background-music-bar-restaurant-casino-mafia-whiskey-249670.mp3" type="audio/mp3"></audio>
-    <script src="music.js"></script>
-<div class="numbers_container">
-    <div class="generated_numbers">
-        <p>Your numbers are:</p>
+    {{ super() }}
+{% endblock %}
+{% block content %}
+    <div class="numbers_container">
+        <div class="generated_numbers">
+            <p>Your numbers are:</p>
+        </div>
+        <div class="number_boxes">
+            <div class="number_box">{{ first_number }}</div>
+            <div class="number_box">{{ second_number }}</div>
+            <div class="number_box">{{ third_number }}</div>
+        </div>
     </div>
-    <div class="number_boxes">
-        <div class="number_box">{{ first_number }}</div>
-        <div class="number_box">{{ second_number }}</div>
-        <div class="number_box">{{ third_number }}</div>
+    <form method="POST" action="/game">
+    <input type="submit" class="default-buttons continue-button" name="continue-button" value="Continue">
+    </form>
+    <div class="profit_output">
+    <p class="win_loss_expression">{{ expression }} {{ balance_expression }}</p>
+    <p class="display_profit">You {{ balance_expression_2 }} {{ balance_amount }} GKcredits.</p>
     </div>
-</div>
-<form method="POST" action="/game">
-<input type="submit" class="default-buttons continue-button" name="continue-button" value="Continue">
-</form>
-<div class="profit_output">
-<p class="win_loss_expression">{{ expression }} {{ balance_expression }}</p>
-<p class="display_profit">You {{ balance_expression_2 }} {{ balance_amount }} GKcredits.</p>
-</div>
-<p class="display_credits">Balance: {{ credit_safe }} GKcredits</p>
-</body>
-</html>
 
+    {{ super() }}
+
+{% endblock %}
