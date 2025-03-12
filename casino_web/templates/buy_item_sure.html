@@ -1,11 +1,5 @@
 {% extends 'base.html' %}
 {% block style %}
-    <style>
-        img{
-            height: 20vh;
-            width: auto;
-        }
-    </style>
     {{ super() }}
 {% endblock %}
 {% block content %}
@@ -15,7 +9,7 @@
             {% for item in shop%}
             <div class="item">
                 <form action="/buy_item">
-                    <img src="../static/item_imgs/{{ item.img_file }}" alt="item_img">
+                    <img src="../static/item_imgs/{{ item.img_file }}" alt="item_img" class="single-item-img">
                     <p class="item_name">{{ item.name }}</p>
                     <p>{{ item.price }} GKcredits</p>
                     <p>({{ item.description }})</p>

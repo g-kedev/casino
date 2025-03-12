@@ -1,12 +1,5 @@
 {% extends 'base.html' %}
 {% block style %}
-    <style>
-        img{
-            width: 100%;
-            height: 250px;
-            object-fit: cover;
-        }
-    </style>
     {{ super() }}
 {% endblock %}
 {% block content %}
@@ -22,7 +15,7 @@
         <div class="item">
             <form method="POST" action="/buy_item">
                 <input type="hidden" name="item_slug" value="{{ item.slug }}">
-                <img src="../static/item_imgs/{{ item.img_file }}" alt="item_img">
+                <img src="../static/item_imgs/{{ item.img_file }}" alt="item_img" class="item-img">
                 <p class="item_name">{{ item.name }}</p>
                 <p>{{ item.price }} GKcredits</p>
                 <p>({{ item.description }})</p>
