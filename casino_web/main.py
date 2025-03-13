@@ -7,7 +7,7 @@ import json
 import random
 import os
 import math
-import sqlite3
+import mariadb # type: ignore
 import re
 
 load_dotenv()
@@ -18,16 +18,27 @@ app = Flask(__name__)
 SECRET_KEY = os.getenv("SECRET_KEY")
 app.config["SECRET_KEY"] = SECRET_KEY
 
+mariadb_password=os.getenv("MARIADB_USER_PASSWORD")
 
 # decorators
 def db_decorator(func):
     @wraps(func)
     def wrapper_func(*args, **kwargs):
-        with sqlite3.connect((DB_PATH), autocommit=False) as connection:
-            cur = connection.cursor()
-            result = func(cur, *args, **kwargs)
-            connection.commit()
-            return result
+        try:
+            connection = mariadb.connect(
+                user="Casino",
+                password=mariadb_password,
+                host="127.0.0.1",
+                port=3306,
+                database="Casino",
+                autocommit=True
+            )
+        except mariadb.Error as error:
+            print(f"Error connecting to MariaDB Platform: {error}")
+            raise error
+        cur = connection.cursor()
+        result = func(cur, *args, **kwargs)
+        return result
 
     return wrapper_func
 
@@ -35,11 +46,19 @@ def db_decorator(func):
 def db_decorator_class(func):
     @wraps(func)
     def wrapper_func(self, *args, **kwargs):
-        with sqlite3.connect((DB_PATH), autocommit=False) as connection:
-            cur = connection.cursor()
-            result = func(self, cur, *args, **kwargs)
-            connection.commit()
-            return result
+        try:
+            connection = mariadb.connect(
+                user="Casino",
+                password=mariadb_password,
+                host="192.0.2.1",
+                port=3306,
+                database="Casino"
+            )
+        except mariadb.Error as error:
+            print(f"Error connecting to MariaDB Platform: {error}")
+        cur = connection.cursor()
+        result = func(cur, self, *args, **kwargs)
+        return result
 
     return wrapper_func
 
@@ -592,7 +611,7 @@ def name_savestate(cur):
                     (user_ID, session["game_mode"], savestate_name),
                 )
                 return render_template("show_savestate.html", savestates=savestates)
-            except sqlite3.IntegrityError:
+            except mariadb.IntegrityError:
                 return render_template(
                     "non_valid_savestate_name.html", savestates=savestates
                 )
@@ -673,13 +692,13 @@ def buy_item_sure(cur):
 @db_decorator
 def db_auto_create(cur):
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL)"
+        "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTO_INCREMENT, username TEXT NOT NULL)"
     )
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS savestate (id INTEGER PRIMARY KEY AUTOINCREMENT, user_ID INTEGER REFERENCES users, mode TEXT NOT NULL, balance REAL NOT NULL DEFAULT 0, career_profit REAL NOT NULL DEFAULT 0, career_spins INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT' ')"
+        "CREATE TABLE IF NOT EXISTS savestate (id INTEGER PRIMARY KEY AUTO_INCREMENT, user_id INTEGER, FOREIGN KEY (user_id) REFERENCES users(id), mode TEXT NOT NULL, balance REAL NOT NULL DEFAULT 0, career_profit REAL NOT NULL DEFAULT 0, career_spins INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT' ')"
     )
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, savestate_id INTEGER REFERENCES savestate, item TEXT)"
+        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTO_INCREMENT, savestate_id INTEGER, FOREIGN KEY (savestate_id) REFERENCES savestate(id), item TEXT)"
     )
 
 
