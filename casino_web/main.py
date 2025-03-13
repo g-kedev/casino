@@ -14,6 +14,10 @@ load_dotenv()
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
 
+app = Flask(__name__)
+SECRET_KEY = os.getenv("SECRET_KEY")
+app.config["SECRET_KEY"] = SECRET_KEY
+
 
 # decorators
 def db_decorator(func):
@@ -270,11 +274,6 @@ class Shop:
         StrongLuckCharm,
         GoldenToilet,
     ]
-
-
-app = Flask(__name__)
-SECRET_KEY = os.getenv("SECRET_KEY")
-app.config["SECRET_KEY"] = SECRET_KEY
 
 
 # flask routes
