@@ -8,5 +8,23 @@ services:
       - "5000:5000"
     environment:
       - SECRET_KEY=${SECRET_KEY}
+      - MARIADB_USER_PASSWORD=${MARIADB_USER_PASSWORD}
     volumes:
       - ./casino_web:/app/casino_web
+
+  db:
+    image: mariadb:latest
+    container_name: mariadb
+    restart: always
+    environment:
+      - MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
+      - MARIADB_USER=Casino
+      - MARIADB_DATABASE=Casino
+      - MARIADB_PASSWORD=${MARIADB_USER_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+volumes:
+  mariadb_data:
