@@ -1,0 +1,12 @@
+services:
+  web:
+    build:
+      context: ./
+      dockerfile: casino_web/Dockerfile
+    command: python3 casino_web/main.py
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+    volumes:
+      - ./casino_web:/app/casino_web
