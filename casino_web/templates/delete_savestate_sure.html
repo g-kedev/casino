@@ -1,23 +1,4 @@
 {% extends 'show_savestate.html' %}
-{% block style %}
-  <style>
-    .delete-alert{
-        position: fixed;
-        background: #333;
-        color: #777;
-        z-index: 1000;
-        height: 50vh;
-        width: 50vw;
-        transform: translate(-50%, -50%);
-        font-size: 2vh;
-        top: 50%;
-        left: 50%;
-        border-color: #DDA520;
-        text-align: center;
-    }
-  </style>
-  {{ super() }}
-{% endblock %}
 {% block content %}
   <form method="POST" action="/load_delete_savestate">
   <div class="delete-alert">

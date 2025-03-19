@@ -5,7 +5,6 @@ body {
     padding: 0;
     font-family: Arial, sans-serif;
     align-items: center;
-    min-height: 100vh;
 }
 
 .default-buttons {
@@ -133,6 +132,21 @@ background-color: #00a7fc;
 outline: none
 }
 
+.continue-button {
+    text-decoration: none;
+    position: fixed;
+    bottom: 0.85vw;
+    right: 0.75vw;
+}
+
+.back-button{
+    z-index: 10;
+    position: fixed;
+    bottom: 0.85vw;
+    left: 0.75vw;
+    width: auto;
+}
+
 .display_credits{
     position: absolute;
     top: 0.35vw;
@@ -143,20 +157,508 @@ outline: none
     padding: 7px 3px;
     color: #777;
 }
-.continue-button {
-    position: fixed;
-    bottom: 0.85vw;
-    right: 0.75vw;
+
+.buy_item_title{
+    text-align: center;
+    font-size: 425%;
+    color: #DDA520;
 }
 
-.back-button{
+.buy-button{
+    margin-top: auto;
+}
+
+.buy-sure-inbox-text{
+    margin-top: 6vh;
+}
+
+.buy-alert{
     position: fixed;
-    bottom: 0.85vw;
-    left: 0.75vw;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50%;
+    height: 50%;
+    background: #333;
+    color: #777;
+    border: 3px solid #DDA520;
+    border-radius: 10px;
+    text-align: center;
+    margin-top: 10vh;
+    font-size: 3vh;
+    z-index: 1000;
+}
+
+.stats{
+    color: #DDA520;
+    text-align: center;
+    justify-items: center;
+    margin-top: 13vh;
+    font-size: 3vh;
+}
+
+.delete-alert{
+    position: fixed;
+    background: #333;
+    color: #777;
+    z-index: 1000;
+    height: 50vh;
+    width: 50vw;
+    transform: translate(-50%, -50%);
+    font-size: 2vh;
+    top: 50%;
+    left: 50%;
+    border-color: #DDA520;
+    text-align: center;
+}
+
+.all_elements{
+    display: flex;
+    flex-direction: column;
+}
+
+.game_mode_title{
+    text-align: center;
+    font-size: 4vw;
+    color: #DAA520;
+    margin-top: 9vw;
+}
+
+.all_buttons{
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    top: 17vw;
+    left: 42vw;
+    text-align: center;
+    gap: 8px;
+}
+
+.hardcore-button:hover{
+    animation: fire 1.5s alternate infinite;
+    color: white;
+}
+
+body:has(.hardcore-button:hover){
+    transition: all 2s;
+    background-color: black;
+}
+
+.troll-button:hover{
+    animation: rotate 0.5s linear infinite;
+}
+
+.troll-button:hover body{
+    animation: randomColor infinite;
+}
+
+@keyframes fire {
+    from {
+        background-color: #8B0000;
+    }
+    to {
+        background-color: #FF0000;
+    }
+    to {
+        background-color: #FF4500;
+    }
+}
+
+@keyframes randomColor {
+    0% { background-color: hsl(0, 100%, 50%); }   /* Rot */
+    25% { background-color: hsl(90, 100%, 50%); }  /* Grün */
+    50% { background-color: hsl(180, 100%, 50%); } /* Blau */
+    75% { background-color: hsl(270, 100%, 50%); } /* Lila */
+    100% { background-color: hsl(360, 100%, 50%); } /* Rot */
+}
+
+@keyframes rotate{
+    from{
+        transform: rotate(0deg);
+    }
+    to{
+        transform: rotate(360deg);
+    }
+}
+
+.options_container{
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    margin-top: 11vw;
+    padding: 0.5vw;
+    gap: 5px;
+}
+
+.no-underline{
+    text-decoration: none;
+}
+
+.options_button_image{
+    width: 80px;
+    height: 80px;
+    content: url("../static/settings_icon_edited_light_grey.png");
+    transition: all 1s;
+    transform: rotate(0deg) scale(1);
+}
+
+.options_button_game{
+    position: fixed;
+    border: None;
+    background: None;
+    cursor: pointer;
+    right:3vw;
+    top: 3vh;
+    z-index: 10;
+}
+
+.options_button_image:hover{
+    content: url("../static/settings_icon_edited_grey.png");
+    transition: all 1s;
+    transform: rotate(270deg) scale(1.2);
+}
+
+.username_input_box{
+    background: #333;
+    margin-left: 36vw;
+    margin-top: 40vh;
+    font-size: 3vh;
+    color: #777;
+    border-color: #777;
+    font-size: 3vh;
     width: auto;
 }
 
-@font-face {
-    font-family: 'DarkMode';
-    src: url('static/DarkModeFont.ttf');
+.boxes{
+    display: flex;
+    flex-direction: row;
+}
+
+.input-boxes{
+    justify-content: center;
+}
+
+.next-button{
+    font-size: 2.8vh;
+}
+
+.item_grid{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+.container{
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.item{
+    text-align: center;
+    height: 20vh;
+    width: 20vw;
+    font-size: 150%;
+    padding-bottom: 25vh;
+    background-color: #222;
+    z-index: 2;
+}
+
+.shop_title{
+    text-align: center;
+    font-size: 425%;
+    color: #DDA520;
+}
+
+.item_name{
+    font-weight: bold;
+    font-size: 155%;
+}
+
+.starting_buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5vw;
+    align-items: center;
+    justify-content: center;
+    margin-top: 5%;
+}
+
+.main_title {
+    text-align: center;
+    font-size: 5vw;
+    color: #DDA520;
+    font-family: 'Arial', serif;
+    margin-top: 5%;
+}
+
+.name-savestae-inbox-text{
+    margin-top: 20vh;
+    font-size: 3vh;
+}
+
+.savestate_name{
+    background-color: #333;
+    border-color: #DDA520;
+    color: #777;
+}
+
+.alert {
+    padding: 20px;
+    background-color: #f44336;
+    color: white;
+    position: fixed;
+    z-index: 5;
+    width: 500px;
+    right: 0px;
+    top: 0px;
+    text-align: center;
+}
+.close_button {
+    margin-left: 15px;
+    color: white;
+    font-weight: bold;
+    float: right;
+    font-size: 35px;
+    line-height: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.close_button:hover {
+    color: black;
+}
+
+.non_valid_bet_text {
+    font-size: 35px;
+}
+
+.display-username{
+    color: #777;
+    font-size: 3vh;
+    border: 2px solid #777;
+    padding: 10px;
+}
+
+.display-username-container{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 80%;
+    margin-top: 1.5vh;
+    margin-left: 1.5vw;
+}
+
+.volume-slider{
+    width: 17vw;
+    height: auto;
+}
+
+.volume-slider-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    margin-top: 15vh;
+    gap: 20px;
+}
+
+.container-container{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.volume-text{
+    font-size: 3vh;
+}
+
+.bet_input_box{
+    margin-left: 45vw;
+    height: 2vw;
+    width: 10.758vw;
+    font-size: 1.5vw;
+    padding: 5px;
+    background-color: #333;
+    border-color: #777;
+    color: #777;
+} 
+
+.all_in_button{
+    text-align: center;
+    font-size: 1.2vw;
+}
+
+.half_in_button {
+    text-align: center;
+    font-size: 1.2vw;
+}
+
+.all_half_in_buttons {
+    margin-left: 44.5vw;
+    margin-top: 0.3vw;
+}
+
+.place_bet_title{
+    color: #DDA520;
+    font-size: 3vw;  
+    margin-left: 44.5vw;   
+    margin-top: 30vh;
+}
+
+.all-inputs{
+    left: 80vw;
+    top: 40vw;
+}
+
+.numbers_container {
+    display: flex;
+    gap: 50px;
+    font-size: 100px;
+    justify-content: center;
+    color: #DDA520;
+    z-index: 0;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    margin-top: 200px;
+}
+
+.number_boxes {
+    display: flex;
+    gap: 50px;
+}
+
+.number_box {
+    border: 2px solid #777;
+    padding: 15px;
+}
+
+.generated_numbers {
+    margin-bottom: 20px;
+    font-size: 70px;
+    color: #DDA520;
+    text-align: center;
+}
+
+.display_profit{
+    font-size: 4.5vh;
+}
+
+.win_loss_expression {
+    font-size: 4vh;
+}
+
+.profit_output{
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    margin-top: 2vh;
+    color: #DDA520;
+    gap: 0vh;
+}
+
+.all-savestates{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3vh;
+    margin-top: 4vh;
+    margin-bottom: 15vh;
+}
+
+.top-container{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    max-height: 6.3vh;
+}
+
+.savestate-name{
+    font-size: 1.8vh;
+}
+
+.savestate-name-container{
+    max-height: 5.6vh;
+}
+
+.delete-button-img{
+    height: 5.6vh;
+    width: auto;
+    content: url("../static/trash_icon.png");
+    transition: all 1s;
+}
+
+.delete-button-container:hover .delete-button-img{
+    height: 5.6vh;
+    width: auto;
+    content: url("../static/trash_icon_open.png");
+    transition: all 1s;
+}
+
+.delete-button-container{
+    height: auto;
+    width: 30px;
+}
+
+.button-image {
+    width: 120px;
+    height: 120px;
+}
+
+.image-button{
+    position: fixed;
+    border: None;
+    background: None;
+    cursor: pointer;
+    margin-left:46vw;
+    bottom: 0.8vh;
+    z-index: 10;
+    transition: all 1s;
+    transform: scale(1);
+}
+
+.image-button:hover{
+    transition: all 1s;
+    transform: scale(1.1);
+}
+
+.bottom-div{
+    position: fixed;
+    background-color: #2C2C2C;
+    width: 100%;
+    height: 11vh;
+    bottom: 0px;
+    z-index: 1000;
+}
+
+.savestate-balance-container{
+    display: flex;
+    position:sticky;
+    top:100%;
+    align-items: center;
+    border: #777 solid 2px;
+    height: 2.4vh;
+    width: auto;
+}
+
+.savestate-balance{
+    font-size: 1.4vh;
+}
+
+img.item-img{
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+}
+
+img.single-item-img{
+    height: 20vh;
+    width: auto;
 }

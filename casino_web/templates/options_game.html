@@ -1,46 +1,5 @@
 {% extends 'base.html' %}
 {% block title %}Options{% endblock %}
-{% block style %}
-    <style>
-        .display-username{
-            color: #777;
-            font-size: 3vh;
-            border: 2px solid #777;
-            padding: 10px;
-        }
-        .display-username-container{
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: fit-content;
-            max-width: 80%;
-            margin-top: 1.5vh;
-            margin-left: 1.5vw;
-        }
-        .volume-slider{
-            width: 17vw;
-            height: auto;
-        }
-        .volume-slider-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: fit-content;
-            margin-top: 15vh;
-            gap: 20px;
-        }
-        .container-container{
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: center;
-        }
-        .volume-text{
-            font-size: 3vh;
-        }
-    </style>
-    {{ super() }}
-{% endblock %}
 {% block content %}
     <div class="display-username-container">
         <p class="display-username">User: {{ user_name }}</p>

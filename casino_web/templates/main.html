@@ -1,27 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Main{% endblock %}
-{% block style %}
-  <style>
-      .starting_buttons {
-          display: flex;
-          flex-direction: column;
-          gap: 0.5vw;
-          align-items: center;
-          justify-content: center;
-          margin-top: 5%;
-      }
-      .title {
-          text-align: center;
-          font-size: 5vw;
-          color: #DDA520;
-          font-family: 'Arial', serif;
-          margin-top: 5%;
-      }
-  </style>
-  {{ super() }}
-{% endblock%}
 {% block content %}
-      <h1 class="title">GK Casino Game</h1>
+      <h1 class="main_title">GK Casino Game</h1>
       <div class="starting_buttons">
           <a href="/get_username" class="default-buttons">Start Game</a>
           <a href="/options_main" class="default-buttons">Options</a>
