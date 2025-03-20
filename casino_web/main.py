@@ -81,9 +81,10 @@ class Item(ABC):
     @db_decorator_class
     def load_from_db(self, cur) -> dict:
         # TODO: Move to separate component/config/...
-        json_str = cur.execute(
+        cur.execute(
             "SELECT item FROM items WHERE id = ?", (self.id,)
-        ).fetchone()
+        )
+        json_str = cur.fetchone()
         item_dict = json.loads(json_str[0])
         self.slug = item_dict["slug"]
         return item_dict
@@ -111,9 +112,10 @@ class Savestate:
     @db_decorator_class
     def __init__(self, cur, id):
         self.id = id
-        result = cur.execute(
+        cur.execute(
             "SELECT id, name, balance FROM savestate WHERE id = ?", (self.id,)
-        ).fetchone()
+        )
+        result = cur.fetchone()
         self.name = result[1]
         self.balance = result[2]
         self.items = list(self._load_items())
@@ -129,9 +131,10 @@ class Savestate:
 
     @db_decorator_class
     def _load_items(self, cur):
-        results = cur.execute(
+        cur.execute(
             "SELECT id, item FROM items WHERE savestate_id = ?", (self.id,)
         )
+        results = cur.fetchall()
         for record in results:
             item_id = record[0]
             item_dict = json.loads(record[1])
