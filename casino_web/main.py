@@ -7,7 +7,7 @@ import json
 import random
 import os
 import math
-import mariadb # type: ignore
+import mariadb  # type: ignore
 import re
 
 load_dotenv()
@@ -18,7 +18,8 @@ app = Flask(__name__)
 SECRET_KEY = os.getenv("SECRET_KEY")
 app.config["SECRET_KEY"] = SECRET_KEY
 
-mariadb_password=os.getenv("MARIADB_USER_PASSWORD")
+mariadb_password = os.getenv("MARIADB_USER_PASSWORD")
+
 
 # decorators
 def open_db_connection():
@@ -29,12 +30,13 @@ def open_db_connection():
             host="mariadb",
             port=3306,
             database="Casino",
-            autocommit=True
+            autocommit=True,
         )
     except mariadb.Error as error:
         print(f"Error connecting to MariaDB Platform: {error}")
         raise error
     return connection.cursor()
+
 
 def db_decorator(func):
     @wraps(func)
@@ -81,9 +83,7 @@ class Item(ABC):
     @db_decorator_class
     def load_from_db(self, cur) -> dict:
         # TODO: Move to separate component/config/...
-        cur.execute(
-            "SELECT item FROM items WHERE id = ?", (self.id,)
-        )
+        cur.execute("SELECT item FROM items WHERE id = ?", (self.id,))
         json_str = cur.fetchone()
         item_dict = json.loads(json_str[0])
         self.slug = item_dict["slug"]
@@ -112,9 +112,7 @@ class Savestate:
     @db_decorator_class
     def __init__(self, cur, id):
         self.id = id
-        cur.execute(
-            "SELECT id, name, balance FROM savestate WHERE id = ?", (self.id,)
-        )
+        cur.execute("SELECT id, name, balance FROM savestate WHERE id = ?", (self.id,))
         result = cur.fetchone()
         self.name = result[1]
         self.balance = result[2]
@@ -131,9 +129,7 @@ class Savestate:
 
     @db_decorator_class
     def _load_items(self, cur):
-        cur.execute(
-            "SELECT id, item FROM items WHERE savestate_id = ?", (self.id,)
-        )
+        cur.execute("SELECT id, item FROM items WHERE savestate_id = ?", (self.id,))
         results = cur.fetchall()
         for record in results:
             item_id = record[0]
