@@ -7,7 +7,7 @@ import json
 import random
 import os
 import math
-import sqlite3
+import mariadb  # type: ignore
 import re
 
 load_dotenv()
@@ -18,16 +18,32 @@ app = Flask(__name__)
 SECRET_KEY = os.getenv("SECRET_KEY")
 app.config["SECRET_KEY"] = SECRET_KEY
 
+mariadb_password = os.getenv("MARIADB_USER_PASSWORD")
+
 
 # decorators
+def open_db_connection():
+    try:
+        connection = mariadb.connect(
+            user="Casino",
+            password=mariadb_password,
+            host="mariadb",
+            port=3306,
+            database="Casino",
+            autocommit=True,
+        )
+    except mariadb.Error as error:
+        print(f"Error connecting to MariaDB Platform: {error}")
+        raise error
+    return connection.cursor()
+
+
 def db_decorator(func):
     @wraps(func)
     def wrapper_func(*args, **kwargs):
-        with sqlite3.connect((DB_PATH), autocommit=False) as connection:
-            cur = connection.cursor()
-            result = func(cur, *args, **kwargs)
-            connection.commit()
-            return result
+        cur = open_db_connection()
+        result = func(cur, *args, **kwargs)
+        return result
 
     return wrapper_func
 
@@ -35,11 +51,9 @@ def db_decorator(func):
 def db_decorator_class(func):
     @wraps(func)
     def wrapper_func(self, *args, **kwargs):
-        with sqlite3.connect((DB_PATH), autocommit=False) as connection:
-            cur = connection.cursor()
-            result = func(self, cur, *args, **kwargs)
-            connection.commit()
-            return result
+        cur = open_db_connection()
+        result = func(self, cur, *args, **kwargs)
+        return result
 
     return wrapper_func
 
@@ -69,9 +83,8 @@ class Item(ABC):
     @db_decorator_class
     def load_from_db(self, cur) -> dict:
         # TODO: Move to separate component/config/...
-        json_str = cur.execute(
-            "SELECT item FROM items WHERE id = ?", (self.id,)
-        ).fetchone()
+        cur.execute("SELECT item FROM items WHERE id = ?", (self.id,))
+        json_str = cur.fetchone()
         item_dict = json.loads(json_str[0])
         self.slug = item_dict["slug"]
         return item_dict
@@ -99,9 +112,8 @@ class Savestate:
     @db_decorator_class
     def __init__(self, cur, id):
         self.id = id
-        result = cur.execute(
-            "SELECT id, name, balance FROM savestate WHERE id = ?", (self.id,)
-        ).fetchone()
+        cur.execute("SELECT id, name, balance FROM savestate WHERE id = ?", (self.id,))
+        result = cur.fetchone()
         self.name = result[1]
         self.balance = result[2]
         self.items = list(self._load_items())
@@ -117,9 +129,8 @@ class Savestate:
 
     @db_decorator_class
     def _load_items(self, cur):
-        results = cur.execute(
-            "SELECT id, item FROM items WHERE savestate_id = ?", (self.id,)
-        )
+        cur.execute("SELECT id, item FROM items WHERE savestate_id = ?", (self.id,))
+        results = cur.fetchall()
         for record in results:
             item_id = record[0]
             item_dict = json.loads(record[1])
@@ -592,7 +603,7 @@ def name_savestate(cur):
                     (user_ID, session["game_mode"], savestate_name),
                 )
                 return render_template("show_savestate.html", savestates=savestates)
-            except sqlite3.IntegrityError:
+            except mariadb.IntegrityError:
                 return render_template(
                     "non_valid_savestate_name.html", savestates=savestates
                 )
@@ -673,13 +684,13 @@ def buy_item_sure(cur):
 @db_decorator
 def db_auto_create(cur):
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL)"
+        "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTO_INCREMENT, username TEXT NOT NULL)"
     )
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS savestate (id INTEGER PRIMARY KEY AUTOINCREMENT, user_ID INTEGER REFERENCES users, mode TEXT NOT NULL, balance REAL NOT NULL DEFAULT 0, career_profit REAL NOT NULL DEFAULT 0, career_spins INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT' ')"
+        "CREATE TABLE IF NOT EXISTS savestate (id INTEGER PRIMARY KEY AUTO_INCREMENT, user_id INTEGER, FOREIGN KEY (user_id) REFERENCES users(id), mode TEXT NOT NULL, balance REAL NOT NULL DEFAULT 0, career_profit REAL NOT NULL DEFAULT 0, career_spins INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT' ')"
     )
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, savestate_id INTEGER REFERENCES savestate, item TEXT)"
+        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTO_INCREMENT, savestate_id INTEGER, FOREIGN KEY (savestate_id) REFERENCES savestate(id), item TEXT)"
     )
 
 
@@ -782,4 +793,4 @@ def get_balance_expressions():
 
 if __name__ == "__main__":
     db_auto_create()
-    app.run(debug=True, port=5000, host="0.0.0.0")
+    app.run(debug=True, port=8080, host="0.0.0.0")
