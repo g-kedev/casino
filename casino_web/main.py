@@ -21,22 +21,25 @@ app.config["SECRET_KEY"] = SECRET_KEY
 mariadb_password=os.getenv("MARIADB_USER_PASSWORD")
 
 # decorators
+def open_db_connection():
+    try:
+        connection = mariadb.connect(
+            user="Casino",
+            password=mariadb_password,
+            host="mariadb",
+            port=3306,
+            database="Casino",
+            autocommit=True
+        )
+    except mariadb.Error as error:
+        print(f"Error connecting to MariaDB Platform: {error}")
+        raise error
+    return connection.cursor()
+
 def db_decorator(func):
     @wraps(func)
     def wrapper_func(*args, **kwargs):
-        try:
-            connection = mariadb.connect(
-                user="Casino",
-                password=mariadb_password,
-                host="127.0.0.1",
-                port=3306,
-                database="Casino",
-                autocommit=True
-            )
-        except mariadb.Error as error:
-            print(f"Error connecting to MariaDB Platform: {error}")
-            raise error
-        cur = connection.cursor()
+        cur = open_db_connection()
         result = func(cur, *args, **kwargs)
         return result
 
@@ -46,18 +49,8 @@ def db_decorator(func):
 def db_decorator_class(func):
     @wraps(func)
     def wrapper_func(self, *args, **kwargs):
-        try:
-            connection = mariadb.connect(
-                user="Casino",
-                password=mariadb_password,
-                host="192.0.2.1",
-                port=3306,
-                database="Casino"
-            )
-        except mariadb.Error as error:
-            print(f"Error connecting to MariaDB Platform: {error}")
-        cur = connection.cursor()
-        result = func(cur, self, *args, **kwargs)
+        cur = open_db_connection()
+        result = func(self, cur, *args, **kwargs)
         return result
 
     return wrapper_func
