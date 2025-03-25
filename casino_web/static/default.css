@@ -358,10 +358,9 @@ body:has(.hardcore-button:hover){
 
 .item{
     text-align: center;
-    height: 20vh;
     width: 20vw;
     font-size: 150%;
-    padding-bottom: 25vh;
+    padding-bottom: 10vh;
     background-color: #222;
     z-index: 2;
 }

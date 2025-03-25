@@ -12,8 +12,6 @@ import re
 
 load_dotenv()
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-
 app = Flask(__name__)
 SECRET_KEY = os.getenv("SECRET_KEY")
 app.config["SECRET_KEY"] = SECRET_KEY
@@ -558,8 +556,6 @@ def load_delete_savestate(cur):
             )
             savestates = cur.fetchall()
             return render_template("show_savestate.html", savestates=savestates)
-        else:
-            ...
 
 
 @app.route("/test")
@@ -690,7 +686,7 @@ def db_auto_create(cur):
         "CREATE TABLE IF NOT EXISTS savestate (id INTEGER PRIMARY KEY AUTO_INCREMENT, user_id INTEGER, FOREIGN KEY (user_id) REFERENCES users(id), mode TEXT NOT NULL, balance REAL NOT NULL DEFAULT 0, career_profit REAL NOT NULL DEFAULT 0, career_spins INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT' ')"
     )
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTO_INCREMENT, savestate_id INTEGER, FOREIGN KEY (savestate_id) REFERENCES savestate(id), item TEXT)"
+        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTO_INCREMENT, savestate_id INTEGER, FOREIGN KEY (savestate_id) REFERENCES savestate(id) ON DELETE CASCADE, item TEXT)"
     )
 
 
