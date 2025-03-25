@@ -4,26 +4,42 @@
     <div class="all-savestates">
         {% if savestates %}
             {% for savestate in savestates %}
-            <form method="POST" action="/load_delete_savestate">
-            <input type="hidden" name="savestate" value="{{savestate[0]}}"/>
-            <div class="one-savestate">
-                <div class="top-container">
-                    <button type="submit" class="default-buttons savestate" name="savestate_name" value="{{savestate[2]}}">
-                        <div class="savestate-name-container">
-                            <p class="savestate-name">{{savestate[2]}}</p>
+                <div class="one-savestate">
+                    <form method="POST" action="/load_delete_savestate">
+                        <div class="top-container">
+                            <button type="submit" class="default-buttons savestate" name="savestate_id" value="{{savestate[0]}}">
+                                <div class="savestate-name-container">
+                                    <p class="savestate-name">{{savestate[2]}}</p>
+                                </div>
+                            </button>
+                            <div class="delete-button-container">
+                                <button type="submit" class="default-buttons delete-button" name="delete-button" value="{{savestate[0]}}">
+                                    <img class="delete-button-img" alt="trash-button">
+                                </button>
+                            </div>
                         </div>
-                    </button>
-                    <div class="delete-button-container">
-                        <button type="submit" class="default-buttons delete-button" name="delete-button">
-                            <img class="delete-button-img" alt="trash-button">
-                        </button>
+                    </form>
+                    <div class="bottom-container-savestate">
+                        <div class="savestate-balance-container">
+                            <button class="savestate-balance-button" onclick="get_savestate_infos('column-{{ loop.index }}')"><p class="savestate-balance">Balance: {{savestate[1]}} GKcredits</p></button>
+                            <div class="savestate-infos" id="column-{{ loop.index }}"> 
+                                {% if career_stats %}
+                                    <p class="career_profit">Career profit: {{savestate[3]}}</p>
+                                    <p class="career_spins">Career spins: {{savestate[4]}}</p>
+                                {% else %}
+                                    <p class="no_career_stats">No Career stats</p>
+                                {% endif %}
+                                {% if slugs %}
+                                    {% for slug in slugs %}
+                                        <p class="item-slug">{{slug}}</p>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="no_items_yet">No Items yet</p>
+                                {% endif %}
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="savestate-balance-container">
-                    <p class="savestate-balance">Balance: {{savestate[1]}} GKcredits</p>
-                </div>
-            </div>
-            </form>
             {% endfor %}
         {% endif %}
     </div>
@@ -33,6 +49,8 @@
             <a href="/game_mode" class="default-buttons back-button">Back</a>
         </div>
     </form>
+
+    <script src="../static/scripts/main.js"></script>
 
     {{ super() }}
 

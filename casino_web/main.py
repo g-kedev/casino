@@ -449,11 +449,13 @@ def load_score(cur):
         elif "troll-button" in request.form:
             session["game_mode"] = "troll"
         cur.execute(
-            "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+            "SELECT savestate.id, savestate.balance, savestate.name, savestate.career_profit, savestate.career_spins FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
             (session["username"], session["game_mode"]),
         )
         savestates = cur.fetchall()
-    return render_template("show_savestate.html", savestates=savestates)
+    return render_template(
+        "show_savestate.html", savestates=savestates, career_stats=career_stats
+    )
 
 
 @app.route("/save_score")
@@ -513,7 +515,7 @@ def show_savestate():
 def load_delete_savestate(cur):
     if request.method == "POST":
         if "delete-button" in request.form:
-            session["savestate_id"] = request.form["savestate"]
+            session["savestate_id"] = request.form["delete-button"]
             cur.execute(
                 "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                 (session["username"], session["game_mode"]),
@@ -529,9 +531,9 @@ def load_delete_savestate(cur):
                 savestates=savestates,
                 savestate_name=savestate_name[0],
             )
-        elif "savestate" in request.form:
+        elif "savestate_id" in request.form:
             cur.execute(
-                "SELECT * FROM savestate WHERE id = ?", (request.form["savestate"],)
+                "SELECT * FROM savestate WHERE id = ?", (request.form["savestate_id"],)
             )
             data = cur.fetchone()
             session["savestate_id"] = data[0]
