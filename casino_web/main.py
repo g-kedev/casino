@@ -89,9 +89,10 @@ class Item(ABC):
 
 
 class User:
-    def __init__(self, id, username):
-        self.id = id
+    def __init__(self, username):
         self.name = username
+        self.id = self.get_user_id()
+        self.savestates = list(self.get_savestates())
 
     @staticmethod
     @db_decorator
@@ -100,20 +101,36 @@ class User:
         user_data = cur.fetchone()
         if not user_data:
             cur.execute("INSERT INTO users (username) VALUES (?)", (username,))
-            id = cur.lastrowid
+            session["user_id"] = cur.lastrowid
         else:
-            id = user_data[1]
-        return User(id, username)
+           session["user_id"] = user_data[1]
+
+    @db_decorator_class
+    def get_savestates(self, cur):
+        cur.execute("SELECT id FROM savestate WHERE user_id = ?",(self.id,))
+        savestate_ids = cur.fetchall()
+        breakpoint()
+        return [Savestate(row[0]) for row in savestate_ids]
 
 
+    @db_decorator_class
+    def get_user_id(self, cur):
+        cur.execute("SELECT id FROM users WHERE username = ?", (self.name,))
+        result = cur.fetchone()
+        id = result[0]
+        return id
+
+        
 class Savestate:
     @db_decorator_class
     def __init__(self, cur, id):
         self.id = id
-        cur.execute("SELECT id, name, balance FROM savestate WHERE id = ?", (self.id,))
+        cur.execute("SELECT name, balance, career_spins, career_profit FROM savestate WHERE id = ?", (self.id,))
         result = cur.fetchone()
-        self.name = result[1]
-        self.balance = result[2]
+        self.name = result[0]
+        self.balance = result[1]
+        self.career_spins = result[2]
+        self.career_profit = result[3]
         self.items = list(self._load_items())
 
     @classmethod
@@ -135,7 +152,7 @@ class Savestate:
             # {"slug": "GoldenTicket", "charge": 2}
             ItemClass = SLUG_CLASS_MAP.get(item_dict.pop("slug"), None)
             # ItemClass = GoldenTicket
-            if ItemClass:
+            if (ItemClass) and (ItemClass.slug != "VIPMembership"):
                 item = ItemClass(item_id, **item_dict)
                 # item = GoldenTicket(item_id, **item_dict)
                 yield item
@@ -448,14 +465,7 @@ def load_score(cur):
 
         elif "troll-button" in request.form:
             session["game_mode"] = "troll"
-        cur.execute(
-            "SELECT savestate.id, savestate.balance, savestate.name, savestate.career_profit, savestate.career_spins FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
-            (session["username"], session["game_mode"]),
-        )
-        savestates = cur.fetchall()
-    return render_template(
-        "show_savestate.html", savestates=savestates, career_stats=career_stats
-    )
+    return redirect(url_for("show_savestate"))
 
 
 @app.route("/save_score")
@@ -507,7 +517,9 @@ def no_savestate():
 
 @app.route("/show_savestate")
 def show_savestate():
-    return render_template("show_savestate.html")
+    myuser = User(session["username"])
+    return render_template(
+        "show_savestate.html", myuser=myuser)
 
 
 @app.route("/load_delete_savestate", methods=["POST"])
@@ -516,20 +528,10 @@ def load_delete_savestate(cur):
     if request.method == "POST":
         if "delete-button" in request.form:
             session["savestate_id"] = request.form["delete-button"]
-            cur.execute(
-                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
-                (session["username"], session["game_mode"]),
-            )
-            savestates = cur.fetchall()
-            cur.execute(
-                "SELECT name FROM savestate WHERE id = ?",
-                (session["savestate_id"],),
-            )
-            savestate_name = cur.fetchone()
+            chosen_savestate_name = request.form["savestate-name"]
+            myuser = User(session["username"])
             return render_template(
-                "delete_savestate_sure.html",
-                savestates=savestates,
-                savestate_name=savestate_name[0],
+                "delete_savestate_sure.html", myuser=myuser, savestate_name=chosen_savestate_name
             )
         elif "savestate_id" in request.form:
             cur.execute(
@@ -545,19 +547,9 @@ def load_delete_savestate(cur):
             cur.execute(
                 "DELETE FROM savestate WHERE id = ?", (session["savestate_id"],)
             )
-            cur.execute(
-                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
-                (session["username"], session["game_mode"]),
-            )
-            savestates = cur.fetchall()
-            return render_template("show_savestate.html", savestates=savestates)
+            return redirect(url_for("show_savestate"))
         elif "keep-button" in request.form:
-            cur.execute(
-                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
-                (session["username"], session["game_mode"]),
-            )
-            savestates = cur.fetchall()
-            return render_template("show_savestate.html", savestates=savestates)
+            return redirect(url_for("show_savestate"))
 
 
 @app.route("/test")
@@ -566,15 +558,11 @@ def test():
 
 
 @app.route("/create_savestate", methods=["POST"])
-@db_decorator
-def create_savestate(cur):
+def create_savestate():
     if request.method == "POST":
-        cur.execute(
-            "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
-            (session["username"], session["game_mode"]),
-        )
-        savestates = cur.fetchall()
-        return render_template("name_savestate.html", savestates=savestates)
+        myuser = User(session["username"])
+        return render_template(
+            "name_savestate.html", myuser=myuser)
 
 
 @app.route("/name_savestate", methods=["POST"])
@@ -589,29 +577,24 @@ def name_savestate(cur):
                 (session["username"],),
             )
             data = cur.fetchone()
-            user_ID = data[0]
+            user_id = data[0]
             cur.execute(
-                "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+                "SELECT savestate.id, savestate.balance FROM users JOIN savestate ON users.id = savestate.user_id WHERE users.username = ? AND savestate.mode = ? ",
                 (session["username"], session["game_mode"]),
             )
             savestates = cur.fetchall()
             try:
                 cur.execute(
-                    "INSERT INTO savestate (user_ID, mode, name) VALUES (?,?,?)",
-                    (user_ID, session["game_mode"], savestate_name),
+                    "INSERT INTO savestate (user_id, mode, name) VALUES (?,?,?)",
+                    (user_id, session["game_mode"], savestate_name),
                 )
-                return render_template("show_savestate.html", savestates=savestates)
+                return redirect(url_for("show_savestate"))
             except mariadb.IntegrityError:
                 return render_template(
                     "non_valid_savestate_name.html", savestates=savestates
                 )
         elif "cancel" in request.form:
-            cur.execute(
-                "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
-                (session["username"], session["game_mode"]),
-            )
-            savestates = cur.fetchall()
-            return render_template("show_savestate.html", savestates=savestates)
+            return redirect(url_for("show_savestate"))
 
 
 @app.route("/shop")
@@ -694,13 +677,13 @@ def db_auto_create(cur):
 
 # functions
 def calculate_profit(profit_mode):
-    my_savestate = Savestate(session["savestate_id"])
+    mysavestate = Savestate(session["savestate_id"])
     game_mode = session["game_mode"]
     for confs in CONFIG[game_mode][profit_mode]:
         if session["money_bet"] >= confs["threshold"]:
             profit_calculated = session["money_bet"] * confs["profit"]
-    if my_savestate.items is not None:
-        for item in my_savestate.items:
+    if mysavestate.items is not None:
+        for item in mysavestate.items:
             if issubclass(type(item), JackpotModifier):
                 profit_calculated = item.modify_jackpot(profit_calculated)
     return profit_calculated
