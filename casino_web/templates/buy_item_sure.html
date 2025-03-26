@@ -1,31 +1,14 @@
 {% extends 'base.html' %}
 {% block content %}
     <h1 class="buy_item_title">Welcome to the Shop</h1>
-    <div class="container">
-        <div class="item_grid">
-            {% for item in shop%}
-            <div class="item">
-                <form action="/buy_item">
-                    <img src="../static/item_imgs/{{ item.img_file }}" alt="item_img" class="single-item-img">
-                    <p class="item_name">{{ item.name }}</p>
-                    <p>{{ item.price }} GKcredits</p>
-                    <p>({{ item.description }})</p>
-                    <button class="default-buttons buy-button">Buy</button>
-                </form>
-            </div>
-            {%endfor%}
-        </div>
-    </div>
     <a href="/game" class="default-buttons back-button">Back</a>
     <form method="POST" action="/buy_item_sure">
         <div class="buy-alert">
-            <div class="buy-sure-inbox-text">
-                <img src="../static/item_imgs/{{ item_img_file }}" alt="item_img">
-                <p>Are you sure you want to buy {{ item_name }}?</p>
-                <button name="accept" class="accept default-buttons">Yes</button>
-                <button name="decline" class="decline default-buttons">No</button>
-            </div>
+            <img src="../static/item_imgs/{{ item_img_file }}" alt="item_img" class="buy-item-sure-img">
+            <p>Are you sure you want to buy {{ item_name }}?</p>
+            <button name="accept" class="accept default-buttons">Yes</button>
+            <button name="decline" class="decline default-buttons">No</button>
         </div>
-    <a href="/game" class="default-buttons back-button">Back</a>
+    <a href="/shop" class="default-buttons back-button">Back</a>
     </form>
 {% endblock %}

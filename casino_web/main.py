@@ -103,15 +103,13 @@ class User:
             cur.execute("INSERT INTO users (username) VALUES (?)", (username,))
             session["user_id"] = cur.lastrowid
         else:
-           session["user_id"] = user_data[1]
+            session["user_id"] = user_data[1]
 
     @db_decorator_class
     def get_savestates(self, cur):
-        cur.execute("SELECT id FROM savestate WHERE user_id = ?",(self.id,))
+        cur.execute("SELECT id FROM savestate WHERE user_id = ?", (self.id,))
         savestate_ids = cur.fetchall()
-        breakpoint()
         return [Savestate(row[0]) for row in savestate_ids]
-
 
     @db_decorator_class
     def get_user_id(self, cur):
@@ -120,12 +118,15 @@ class User:
         id = result[0]
         return id
 
-        
+
 class Savestate:
     @db_decorator_class
     def __init__(self, cur, id):
         self.id = id
-        cur.execute("SELECT name, balance, career_spins, career_profit FROM savestate WHERE id = ?", (self.id,))
+        cur.execute(
+            "SELECT name, balance, career_spins, career_profit FROM savestate WHERE id = ?",
+            (self.id,),
+        )
         result = cur.fetchone()
         self.name = result[0]
         self.balance = result[1]
@@ -451,8 +452,7 @@ def career_stats():
 
 
 @app.route("/load_score", methods=["POST"])
-@db_decorator
-def load_score(cur):
+def load_score():
     if request.method == "POST":
         if "continue-button" in request.form:
             return redirect(url_for("game"))
