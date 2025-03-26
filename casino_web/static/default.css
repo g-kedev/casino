@@ -358,10 +358,9 @@ body:has(.hardcore-button:hover){
 
 .item{
     text-align: center;
-    height: 20vh;
     width: 20vw;
     font-size: 150%;
-    padding-bottom: 25vh;
+    padding-bottom: 10vh;
     background-color: #222;
     z-index: 2;
 }
@@ -639,17 +638,24 @@ body:has(.hardcore-button:hover){
 }
 
 .savestate-balance-container{
-    display: flex;
+    display: flex inline-block;
+    flex-direction: column;
     position:sticky;
     top:100%;
-    align-items: center;
     border: #777 solid 2px;
-    height: 2.4vh;
+    height: auto;
     width: auto;
+    margin: 0;
+    padding: 0;
+    line-height: 0.1;
 }
 
 .savestate-balance{
     font-size: 1.4vh;
+}
+
+.savestate-balance:hover{
+    cursor: pointer;
 }
 
 img.item-img{
@@ -661,4 +667,26 @@ img.item-img{
 img.single-item-img{
     height: 20vh;
     width: auto;
+}
+
+.bottom-container-savestate {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.savestate-infos {
+    display: none;
+    position: relative;
+    border: #777 2px solid;
+    top: 0;
+}
+
+.savestate-balance-button{
+    all: unset;
+    cursor: pointer;
+    display: inline;
+    position: sticky;
+    position: relative;
+    top: 0;
 }

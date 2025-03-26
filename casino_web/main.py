@@ -12,8 +12,6 @@ import re
 
 load_dotenv()
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "databases/user_info.db")
-
 app = Flask(__name__)
 SECRET_KEY = os.getenv("SECRET_KEY")
 app.config["SECRET_KEY"] = SECRET_KEY
@@ -451,11 +449,13 @@ def load_score(cur):
         elif "troll-button" in request.form:
             session["game_mode"] = "troll"
         cur.execute(
-            "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
+            "SELECT savestate.id, savestate.balance, savestate.name, savestate.career_profit, savestate.career_spins FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
             (session["username"], session["game_mode"]),
         )
         savestates = cur.fetchall()
-    return render_template("show_savestate.html", savestates=savestates)
+    return render_template(
+        "show_savestate.html", savestates=savestates, career_stats=career_stats
+    )
 
 
 @app.route("/save_score")
@@ -515,7 +515,7 @@ def show_savestate():
 def load_delete_savestate(cur):
     if request.method == "POST":
         if "delete-button" in request.form:
-            session["savestate_id"] = request.form["savestate"]
+            session["savestate_id"] = request.form["delete-button"]
             cur.execute(
                 "SELECT savestate.id, savestate.balance, savestate.name FROM users JOIN savestate ON users.id = savestate.user_ID WHERE users.username = ? AND savestate.mode = ? ",
                 (session["username"], session["game_mode"]),
@@ -531,9 +531,9 @@ def load_delete_savestate(cur):
                 savestates=savestates,
                 savestate_name=savestate_name[0],
             )
-        elif "savestate" in request.form:
+        elif "savestate_id" in request.form:
             cur.execute(
-                "SELECT * FROM savestate WHERE id = ?", (request.form["savestate"],)
+                "SELECT * FROM savestate WHERE id = ?", (request.form["savestate_id"],)
             )
             data = cur.fetchone()
             session["savestate_id"] = data[0]
@@ -558,8 +558,6 @@ def load_delete_savestate(cur):
             )
             savestates = cur.fetchall()
             return render_template("show_savestate.html", savestates=savestates)
-        else:
-            ...
 
 
 @app.route("/test")
@@ -690,7 +688,7 @@ def db_auto_create(cur):
         "CREATE TABLE IF NOT EXISTS savestate (id INTEGER PRIMARY KEY AUTO_INCREMENT, user_id INTEGER, FOREIGN KEY (user_id) REFERENCES users(id), mode TEXT NOT NULL, balance REAL NOT NULL DEFAULT 0, career_profit REAL NOT NULL DEFAULT 0, career_spins INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL DEFAULT' ')"
     )
     cur.execute(
-        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTO_INCREMENT, savestate_id INTEGER, FOREIGN KEY (savestate_id) REFERENCES savestate(id), item TEXT)"
+        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTO_INCREMENT, savestate_id INTEGER, FOREIGN KEY (savestate_id) REFERENCES savestate(id) ON DELETE CASCADE, item TEXT)"
     )
 
 
