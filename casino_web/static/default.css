@@ -194,7 +194,7 @@ outline: none
 }
 
 .delete-alert{
-    position: absolute;
+    position: fixed;
     background: #333;
     color: #777;
     z-index: 1000;
@@ -204,7 +204,7 @@ outline: none
     font-size: 2vh;
     top: 50%;
     left: 50%;
-    border-color: #DDA520;
+    border: #DAA520 solid 2px;
     text-align: center;
 }
 
@@ -390,8 +390,8 @@ body:has(.hardcore-button:hover){
     margin-top: 5%;
 }
 
-.name-savestae-inbox-text{
-    margin-top: 20vh;
+.name-savestate-inbox-text{
+    margin-top: 10vh;
     font-size: 3vh;
 }
 
@@ -690,4 +690,26 @@ img.single-item-img{
 
 .buy-item-sure-img{
     height: 30vh;
+}
+
+.name-savestate-title{
+    font-size: 5vh;
+    color: #DAA520;
+}
+
+.name-savestate-buttons{
+    margin-top: 3vh;
+    display: flex;
+    flex-direction: row;
+    gap: 1vw;
+    justify-content: center;
+}
+
+.savestate-input-name{
+    background-color: #777;
+    border: #DAA520 solid 1px;
+    height: 3vh;
+    width: 15vw;
+    color: #333;
+    font-size: 2vh;
 }
