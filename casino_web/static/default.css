@@ -713,3 +713,32 @@ img.single-item-img{
     color: #333;
     font-size: 2vh;
 }
+
+.delete-savestate-title{
+    color: #DAA520;
+    font-size: 3.75vh;
+}
+
+.chosen-savestate-name{
+    font-size: 4vh;
+}
+
+.delete-savestate-buttons{
+    margin-top: 6vh;
+    display: flex;
+    flex-direction: row;
+    gap: 2vw;
+    justify-content: center;
+}
+
+.delete-alert-inbox {
+    margin-top: 7vh;
+}
+
+.chosen-savestate-container{
+    display: inline-block;
+    border: #DAA520 solid 2px;
+    min-width: 10vw;
+    width: auto;
+    height: 12vh;
+}

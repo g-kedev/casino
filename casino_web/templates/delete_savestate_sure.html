@@ -2,10 +2,15 @@
 {% block content %}
   <form method="POST" action="/load_delete_savestate">
   <div class="delete-alert">
-      <div class="inbox-text">
-          <p>Are you sure you want to Delete savestate named: {{savestate_name}}?</p>
-          <button name="final-delete" class="default-buttons">Yes</button>
-          <button name="keep-button" class="default-buttons">No</button>
+      <div class="delete-alert-inbox">
+        <p class="delete-savestate-title">Are you sure you want to delete savestate named: </p>
+        <div class="chosen-savestate-container">
+            <p class="chosen-savestate-name">{{savestate_name}}</p>
+        </div>
+        <div class="delete-savestate-buttons">
+            <button name="final-delete" class="default-buttons">Yes</button>
+            <button name="keep-button" class="default-buttons">No</button>
+        </div>
       </div>
   </div>
   </form>

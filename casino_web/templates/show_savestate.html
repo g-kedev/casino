@@ -6,6 +6,7 @@
             {% for savestate in myuser.savestates %}
                 <div class="one-savestate">
                     <form method="POST" action="/load_delete_savestate">
+                        <input type="hidden" name="savestate-name" value="{{savestate.name}}">
                         <div class="top-container">
                             <button type="submit" class="default-buttons savestate" name="savestate_id" value="{{savestate.id}}">
                                 <div class="savestate-name-container">
