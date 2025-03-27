@@ -471,10 +471,14 @@ def load_score():
 @app.route("/save_score")
 @db_decorator
 def save_score(cur):
+    if session["credit_safe"] > 1000000000:
+        credit_safe = "{:.6e}".format(session["credit_safe"])
+    else:
+        credit_safe = str(int(session["credit_safe"]))
     cur.execute(
         "UPDATE savestate SET balance = ?, career_profit = ?, career_spins = ? WHERE id = ?",
         (
-            session["credit_safe"],
+            credit_safe,
             session["career_profit"],
             session["career_spins"],
             session["savestate_id"],
@@ -518,8 +522,7 @@ def no_savestate():
 @app.route("/show_savestate")
 def show_savestate():
     myuser = User(session["username"])
-    return render_template(
-        "show_savestate.html", myuser=myuser)
+    return render_template("show_savestate.html", myuser=myuser)
 
 
 @app.route("/load_delete_savestate", methods=["POST"])
@@ -531,7 +534,9 @@ def load_delete_savestate(cur):
             chosen_savestate_name = request.form["savestate-name"]
             myuser = User(session["username"])
             return render_template(
-                "delete_savestate_sure.html", myuser=myuser, savestate_name=chosen_savestate_name
+                "delete_savestate_sure.html",
+                myuser=myuser,
+                savestate_name=chosen_savestate_name,
             )
         elif "savestate_id" in request.form:
             cur.execute(
@@ -539,7 +544,8 @@ def load_delete_savestate(cur):
             )
             data = cur.fetchone()
             session["savestate_id"] = data[0]
-            session["credit_safe"] = data[3]
+            credit_safe = int(float(data[3]))
+            session["credit_safe"] = credit_safe
             session["career_profit"] = data[4]
             session["career_spins"] = data[5]
             return redirect(url_for("game"))
@@ -561,8 +567,7 @@ def test():
 def create_savestate():
     if request.method == "POST":
         myuser = User(session["username"])
-        return render_template(
-            "name_savestate.html", myuser=myuser)
+        return render_template("name_savestate.html", myuser=myuser)
 
 
 @app.route("/name_savestate", methods=["POST"])
