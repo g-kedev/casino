@@ -22,17 +22,17 @@
                     </form>
                     <div class="bottom-container-savestate">
                         <div class="savestate-balance-container">
-                            <button class="savestate-balance-button" onclick="get_savestate_infos('column-{{ loop.index }}')"><p class="savestate-balance">Balance: {{savestate.balance}} GKcredits</p></button>
+                            <button class="savestate-balance-button" onclick="get_savestate_infos('column-{{ loop.index }}')"><p class="savestate-balance">Balance: {% if savestate.balance >= 10000000 %} {{ "{:.2e}".format(savestate.balance) }} {% else %} {{ savestate.balance }} {% endif %} GKcredits</p></button>
                             <div class="savestate-infos" id="column-{{ loop.index }}"> 
                                 {% if savestate.career_spins or savestate.career_profit %}
                                     <p class="career_profit">Career profit: {{savestate.career_profit}}</p>
                                     <p class="career_spins">Career spins: {{savestate.career_spins}}</p>
                                 {% else %}
-                                    <p class="no_career_stats">No Career stats</p>
+                                    <p class="no_career_stats">No Career stats</p><br>
                                 {% endif %}
                                 {% if savestate.items %}
-                                    {% for slug in slugs %}
-                                        <p class="item-slug">savestate_item</p>
+                                    {% for item in savestate.items %}
+                                        <p class="item-slug">{{ item.name }}</p>
                                     {% endfor %}
                                 {% else %}
                                     <p class="no_items_yet">No Items yet</p>

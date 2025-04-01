@@ -129,7 +129,7 @@ class Savestate:
         )
         result = cur.fetchone()
         self.name = result[0]
-        self.balance = result[1]
+        self.balance = int(result[1])
         self.career_spins = result[2]
         self.career_profit = result[3]
         self.items = list(self._load_items())
@@ -147,16 +147,30 @@ class Savestate:
     def _load_items(self, cur):
         cur.execute("SELECT id, item FROM items WHERE savestate_id = ?", (self.id,))
         results = cur.fetchall()
+        for row in results:
+            SavestateItem(row[0])
         for record in results:
             item_id = record[0]
             item_dict = json.loads(record[1])
             # {"slug": "GoldenTicket", "charge": 2}
             ItemClass = SLUG_CLASS_MAP.get(item_dict.pop("slug"), None)
             # ItemClass = GoldenTicket
-            if (ItemClass) and (ItemClass.slug != "VIPMembership"):
+            if ItemClass and ItemClass.slug != "VIPMembership":
                 item = ItemClass(item_id, **item_dict)
                 # item = GoldenTicket(item_id, **item_dict)
                 yield item
+
+
+class SavestateItem:
+    def __init__(self, id):
+        self.id = id
+        self.name = self.get_item_name()
+
+    @db_decorator_class
+    def get_item_name(self, cur):
+        cur.execute("SELECT item FROM items WHERE id = ?", (self.id,))
+        result = cur.fetchone()
+        return result
 
 
 class LuckModifier(Item):
@@ -471,10 +485,7 @@ def load_score():
 @app.route("/save_score")
 @db_decorator
 def save_score(cur):
-    if session["credit_safe"] > 1000000000:
-        credit_safe = "{:.6e}".format(session["credit_safe"])
-    else:
-        credit_safe = str(int(session["credit_safe"]))
+    credit_safe = str(int(session["credit_safe"]))
     cur.execute(
         "UPDATE savestate SET balance = ?, career_profit = ?, career_spins = ? WHERE id = ?",
         (
