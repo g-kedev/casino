@@ -23,9 +23,11 @@ ruff format:
 
 build-image:
   stage: build
-  image: docker:latest
+  image: docker:24
   variables: 
     CONTAINERS: web
+  services:
+    - docker:24-dind
   script:
     - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN acr.run
     - docker compose build --pull $CONTAINERS
