@@ -12,6 +12,7 @@ workflow:
 stages:
   - check
   - format
+  - build
 
 ruff check:
   stage: check
@@ -20,3 +21,14 @@ ruff check:
 ruff format:
   stage: format
   script: poetry run ruff format --check
+
+build-image:
+  stage: build
+  variables: 
+    CONTAINERS: web
+  script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN acr.run
+    - docker compose build --pull $CONTAINERS
+    - docker compose push $CONTAINERS
+  rules:
+    - if: $CI_COMMT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PROJECT_NAMESPACE == "gregoryk"
