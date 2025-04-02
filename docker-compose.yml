@@ -18,7 +18,7 @@ services:
       - mariadb_data:/var/lib/mysql
 
   web:
-    image: acr.run/gregoryk/Casino/web
+    image: acr.run/gregoryk/casino/web
     build:
       context: ./
       dockerfile: casino_web/Dockerfile
