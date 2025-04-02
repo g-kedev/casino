@@ -31,4 +31,4 @@ build-image:
     - docker compose build --pull $CONTAINERS
     - docker compose push $CONTAINERS
   rules:
-    - if: $CI_COMMT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PROJECT_NAMESPACE == "gregoryk"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PROJECT_NAMESPACE == "gregoryk"
