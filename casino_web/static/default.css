@@ -168,12 +168,8 @@ outline: none
     margin-top: auto;
 }
 
-.buy-sure-inbox-text{
-    margin-top: 6vh;
-}
-
 .buy-alert{
-    position: fixed;
+    position: absolute;
     top: 35%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -208,7 +204,7 @@ outline: none
     font-size: 2vh;
     top: 50%;
     left: 50%;
-    border-color: #DDA520;
+    border: #DAA520 solid 2px;
     text-align: center;
 }
 
@@ -225,7 +221,7 @@ outline: none
 }
 
 .all_buttons{
-    position: fixed;
+    position: absolute;
     display: flex;
     flex-direction: column;
     top: 17vw;
@@ -305,7 +301,7 @@ body:has(.hardcore-button:hover){
 }
 
 .options_button_game{
-    position: fixed;
+    position: absolute;
     border: None;
     background: None;
     cursor: pointer;
@@ -354,6 +350,7 @@ body:has(.hardcore-button:hover){
     align-items: flex-start;
     justify-content: center;
     min-height: 100vh;
+    margin-bottom: 7vh;
 }
 
 .item{
@@ -393,8 +390,8 @@ body:has(.hardcore-button:hover){
     margin-top: 5%;
 }
 
-.name-savestae-inbox-text{
-    margin-top: 20vh;
+.name-savestate-inbox-text{
+    margin-top: 10vh;
     font-size: 3vh;
 }
 
@@ -408,12 +405,13 @@ body:has(.hardcore-button:hover){
     padding: 20px;
     background-color: #f44336;
     color: white;
-    position: fixed;
+    position: absolute;
     z-index: 5;
     width: 500px;
     right: 0px;
     top: 0px;
     text-align: center;
+    font-size: 25px;
 }
 .close_button {
     margin-left: 15px;
@@ -524,7 +522,6 @@ body:has(.hardcore-button:hover){
     flex-direction: column;
     align-items: center;
     position: relative;
-    margin-top: 200px;
 }
 
 .number_boxes {
@@ -689,4 +686,59 @@ img.single-item-img{
     position: sticky;
     position: relative;
     top: 0;
+}
+
+.buy-item-sure-img{
+    height: 30vh;
+}
+
+.name-savestate-title{
+    font-size: 5vh;
+    color: #DAA520;
+}
+
+.name-savestate-buttons{
+    margin-top: 3vh;
+    display: flex;
+    flex-direction: row;
+    gap: 1vw;
+    justify-content: center;
+}
+
+.savestate-input-name{
+    background-color: #777;
+    border: #DAA520 solid 1px;
+    height: 3vh;
+    width: 15vw;
+    color: #333;
+    font-size: 2vh;
+}
+
+.delete-savestate-title{
+    color: #DAA520;
+    font-size: 3.75vh;
+}
+
+.chosen-savestate-name{
+    font-size: 4vh;
+}
+
+.delete-savestate-buttons{
+    margin-top: 6vh;
+    display: flex;
+    flex-direction: row;
+    gap: 2vw;
+    justify-content: center;
+}
+
+.delete-alert-inbox {
+    margin-top: 7vh;
+}
+
+.chosen-savestate-container{
+    display: inline-block;
+    border: #DAA520 solid 2px;
+    min-width: 10vw;
+    width: auto;
+    height: 12vh;
 }

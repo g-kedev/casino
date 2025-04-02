@@ -3,10 +3,12 @@
 <form method="POST" action="/name_savestate">
 <div class="delete-alert">
     <div class="name-savestate-inbox-text">
-        <p>Name your savestate:</p>
-        <input type="text" name="savestate_name" id="savestate_name" maxlength="20">
-        <button name="accept" class="default-buttons">Accept</button>
-        <button name="cancel" class="default-buttons">Cancel</button>
+        <p class="name-savestate-title">Name your savestate</p>
+        <input type="text" name="savestate_name" class="savestate-input-name" maxlength="20">
+        <div class="name-savestate-buttons">
+            <button name="accept" class="default-buttons">Accept</button>
+            <button name="cancel" class="default-buttons">Cancel</button>
+        </div>
     </div>
 </div>
 </form>
