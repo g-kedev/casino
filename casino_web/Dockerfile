@@ -22,7 +22,7 @@ RUN poetry config virtualenvs.create false
 RUN poetry install
 
 #define port
-EXPOSE 5000
+EXPOSE 8080
 
 #start app
 CMD ["python", "casino_web/main.py", "--host=0.0.0.0"]
