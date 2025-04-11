@@ -5,6 +5,7 @@ body {
     padding: 0;
     font-family: Arial, sans-serif;
     align-items: center;
+    transition: all 0.5s ease-in-out;
 }
 
 .default-buttons {
@@ -186,11 +187,29 @@ outline: none
 }
 
 .stats{
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
     color: #DDA520;
     text-align: center;
     justify-items: center;
-    margin-top: 13vh;
     font-size: 3vh;
+    border: #DAA520 solid 2px;
+    padding: 15px;
+    border-radius: 7px;
+}
+
+.stats-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.title-stats {
+    margin-top: 115px;
+    color: #DDA520;
+    font-size: 60px;
 }
 
 .delete-alert{
@@ -231,21 +250,13 @@ outline: none
 }
 
 .hardcore-button:hover{
-    animation: fire 1.5s alternate infinite;
+    animation: fire 1s alternate infinite;
     color: white;
 }
 
 body:has(.hardcore-button:hover){
-    transition: all 2s;
+    transition: all 2s ease-in-out;
     background-color: black;
-}
-
-.troll-button:hover{
-    animation: rotate 0.5s linear infinite;
-}
-
-.troll-button:hover body{
-    animation: randomColor infinite;
 }
 
 @keyframes fire {
@@ -283,7 +294,7 @@ body:has(.hardcore-button:hover){
     text-align: center;
     justify-content: center;
     align-items: center;
-    margin-top: 11vw;
+    margin-top: 270px;
     padding: 0.5vw;
     gap: 5px;
 }
@@ -293,8 +304,8 @@ body:has(.hardcore-button:hover){
 }
 
 .options_button_image{
-    width: 80px;
-    height: 80px;
+    max-width: 80px;
+    height: auto;
     content: url("../static/settings_icon_edited_light_grey.png");
     transition: all 1s;
     transform: rotate(0deg) scale(1);
@@ -319,7 +330,7 @@ body:has(.hardcore-button:hover){
 .username_input_box{
     background: #333;
     margin-left: 36vw;
-    margin-top: 40vh;
+    margin-top: 60px;
     font-size: 3vh;
     color: #777;
     border-color: #777;
@@ -384,7 +395,7 @@ body:has(.hardcore-button:hover){
 
 .main_title {
     text-align: center;
-    font-size: 5vw;
+    font-size: 85px;
     color: #DDA520;
     font-family: 'Arial', serif;
     margin-top: 5%;
@@ -402,10 +413,10 @@ body:has(.hardcore-button:hover){
 }
 
 .alert {
+    position: fixed;
     padding: 20px;
     background-color: #f44336;
     color: white;
-    position: absolute;
     z-index: 5;
     width: 500px;
     right: 0px;
@@ -413,6 +424,7 @@ body:has(.hardcore-button:hover){
     text-align: center;
     font-size: 25px;
 }
+
 .close_button {
     margin-left: 15px;
     color: white;
@@ -434,38 +446,25 @@ body:has(.hardcore-button:hover){
 
 .display-username{
     color: #777;
-    font-size: 3vh;
+    font-size: 25px;
     border: 2px solid #777;
     padding: 10px;
+    margin: 0;
 }
 
 .display-username-container{
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
     width: fit-content;
     max-width: 80%;
-    margin-top: 1.5vh;
     margin-left: 1.5vw;
-}
-
-.volume-slider{
-    width: 17vw;
-    height: auto;
-}
-
-.volume-slider-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: fit-content;
-    margin-top: 15vh;
-    gap: 20px;
+    margin-top: 30px;
+    gap: 15px;
 }
 
 .container-container{
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
 }
@@ -513,6 +512,7 @@ body:has(.hardcore-button:hover){
 }
 
 .numbers_container {
+    margin-top: 100px;
     display: flex;
     gap: 50px;
     font-size: 100px;
@@ -577,22 +577,22 @@ body:has(.hardcore-button:hover){
 }
 
 .savestate-name{
-    font-size: 1.8vh;
+    font-size: 17px;
 }
 
 .savestate-name-container{
-    max-height: 5.6vh;
+    max-height: 50px;
 }
 
 .delete-button-img{
-    height: 5.6vh;
+    max-height: 50px;
     width: auto;
     content: url("../static/trash_icon.png");
     transition: all 1s;
 }
 
 .delete-button-container:hover .delete-button-img{
-    height: 5.6vh;
+    height: 50px;
     width: auto;
     content: url("../static/trash_icon_open.png");
     transition: all 1s;
@@ -648,7 +648,7 @@ body:has(.hardcore-button:hover){
 }
 
 .savestate-balance{
-    font-size: 1.4vh;
+    font-size: 16px;
 }
 
 .savestate-balance:hover{
@@ -675,7 +675,6 @@ img.single-item-img{
 .savestate-infos {
     display: none;
     position: relative;
-    border: #777 2px solid;
     top: 0;
 }
 
@@ -732,7 +731,11 @@ img.single-item-img{
 }
 
 .delete-alert-inbox {
-    margin-top: 7vh;
+    margin-top: 90px;
+}
+
+.delete-alert-inbox-main {
+    margin-top: 120px;
 }
 
 .chosen-savestate-container{
@@ -741,4 +744,138 @@ img.single-item-img{
     min-width: 10vw;
     width: auto;
     height: 12vh;
+}
+
+.item-slug{
+    text-indent: 1vw;
+}
+
+.savestate-items{
+    margin-top: 1vh;
+}
+
+.person {
+    font-size: 25px;
+    border-radius: 2px;
+    height: auto;
+    padding: 7px;
+}
+.person h2 {
+    font-size: 30px;
+}
+
+.all-elements {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.title-credits {
+    color: #DDA520;
+    font-size: 75px;
+}
+
+.persons {
+    display: flex;
+    flex-direction: column;
+    align-items: left;
+    margin-left: 200px;
+}
+
+.custom-hr {
+    border: 0;
+    border-top: 2px solid  #777;
+    width: 90%;
+    margin: 30px auto;
+  }
+
+
+.title-username {
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    color: #DDA520;
+}
+
+
+.title-container-username {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-top: 220px;
+    gap: 10px;
+}
+
+.info-icon {
+    height: 50px;
+    width: auto;
+    cursor: pointer;
+}
+
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+  }
+  
+.tooltip-text {
+    visibility: hidden;
+    background-color: #333;
+    color: #777;
+    text-align: left;
+    padding: 6px 10px;
+    border-radius: 5px;
+    position: absolute;
+    z-index: 1;
+    bottom: 115%; /* oberhalb des Icons */
+    left: 60%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  
+.tooltip-container:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+  }
+
+.return-main-title {
+    color: #DDA520;
+    font-size: 37px;
+}
+
+.question-information {
+    display: flex;
+    flex-direction: column;
+    font-size: 20px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 130px;
+    border: #777 solid 2px;
+    padding: 10px;
+}
+
+.question-container {
+    display: flex;
+    flex-direction: column;
+    align-items: left;
+}
+
+.link {
+    color: #777;
+}
+
+.troll-button-container:hover .troll-button{
+    animation: rotate 0.5s linear infinite;
+}
+
+body:has(.troll-button-container:hover){
+    animation: randomColor 1s linear infinite;
+}
+
+.default-buttons-modified {
+    font-size: 35px;
 }

@@ -3,7 +3,7 @@
 {% block content %}
     <div class="all-savestates">
         {% if myuser.savestates %}
-            {% for savestate in myuser.savestates %}
+            {% for savestate in myuser.current_savestates %}
                 <div class="one-savestate">
                     <form method="POST" action="/load_delete_savestate">
                         <input type="hidden" name="savestate-name" value="{{savestate.name}}">
@@ -31,6 +31,7 @@
                                     <p class="no_career_stats">No Career stats</p><br>
                                 {% endif %}
                                 {% if savestate.items %}
+                                    <p class="savestate-items">Items:</p>
                                     {% for item in savestate.items %}
                                         <p class="item-slug">{{ item.name }}</p>
                                     {% endfor %}

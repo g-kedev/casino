@@ -27,6 +27,9 @@ CONFIG = {
             {"threshold": 0, "profit": 2},
         ],
         "single": [
+            {"threshold": 1000000, "profit": 0.01},
+            {"threshold": 10000, "profit": 0.05},
+            {"threshold": 100, "profit": 0.5},
             {"threshold": 0, "profit": 0.05},
         ],
     },

@@ -1,0 +1,16 @@
+{% extends 'game.html' %}
+{% block content %}
+  <form method="POST" action="/sure_return_main">
+  <div class="delete-alert">
+      <div class="delete-alert-inbox-main">
+        <p class="return-main-title">Are you sure you want to return to the main menu?</p>
+        </div>
+        <div class="delete-savestate-buttons">
+            <button name="confirm" class="default-buttons">Yes</button>
+            <button name="cancel" class="default-buttons">No</button>
+        </div>
+      </div>
+  </div>
+  </form>
+  {{ super() }} 
+{% endblock %}

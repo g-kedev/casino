@@ -2,15 +2,9 @@
 {% block title %}Options{% endblock %}
 {% block content %}
     <div class="display-username-container">
-        <p class="display-username">User: {{ user_name }}</p>
-    </div>
-    <div class="container-container">
-        <div class="volume-slider-container">
-            <p class="volume-text">Volume:</p><button type="submit"><input type="range" id="volume-slider" min="0" max="100" step="1" value="50" oninput="adjustVolume(this.value)"></button>
-        </div>
-        <div>
-            <button class="toggleMusic">Music on/off</button>
-        </div>
+        <p class="display-username">User: {{ myuser.name }}</p>
+        <p class="display-username">Savestate: {{ mysavestate.name }}</p>
+        <p class="display-username">Game Mode: {{ mysavestate.game_mode }}</p>
     </div>
 <a href="/game" class="default-buttons back-button">Back</a>
 {% endblock %}

@@ -2,15 +2,10 @@
 {% block content %}
     <a href="/options_game"><button class="options_button_game"><img alt="options_button_image" class="options_button_image"></button></a>
     <div class="options_container">
-        <a href="{{ url_for('big_increase_credits') }}"><button class="default-buttons">+10000000000000000000000000000000000 GKcredits</button></a>
-        <a href="{{ url_for('increase_credits') }}"><button class="default-buttons">+100 GKcredits</button></a>
-        <a href="{{ url_for('decrease_credits') }}"><button class="default-buttons">-100 GKcredits</button></a>
-        <a href="{{ url_for('place_bet') }}"><button class="default-buttons">Gamble</button></a>
-        <a href="{{ url_for('reset_credits') }}"><button class="default-buttons">Reset Balance</button></a>
-        <a href="{{ url_for('career_stats') }}"><button class="default-buttons">Career Stats</button></a>
-        <a href="{{ url_for('save_score') }}"><button class="default-buttons">Save Game</button></a>
-        <a href="{{ url_for('open_shop') }}"><button class="default-buttons">Open Shop</button></a>
-        <a href="{{ url_for('main') }}" class="default-buttons no-underline">Main Menu</a>
+        <a href="{{ url_for('place_bet') }}"><button class="default-buttons default-buttons-modified">Gamble</button></a>
+        <a href="{{ url_for('open_shop') }}"><button class="default-buttons default-buttons-modified">Open Shop</button></a>
+        <a href="{{ url_for('career_stats') }}"><button class="default-buttons default-buttons-modified">Career Stats</button></a>
+        <a href="{{ url_for('sure_return_main') }}" class="default-buttons no-underline default-buttons-modified">Return to Main Menu</a>
     </div>
 
     {{ super() }} 
