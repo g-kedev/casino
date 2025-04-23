@@ -246,6 +246,15 @@ class GoldenStatue(JackpotMultiplier):
     slug = "GoldenStatue"
 
 
+class GoldenCoin(JackpotMultiplier):
+    multiplier = 1.45
+    price = 50000
+    img_file = "golden_coin.png"
+    name = "Golden Coin"
+    description = "+45% Money Multiplier"
+    slug = "GoldenCoin"
+
+
 class GoldenTicket(JackpotMultiplier):
     multiplier = 3
     price = 150000
@@ -326,6 +335,7 @@ SLUG_CLASS_MAP = {
     "WeakLuckCharm": WeakLuckCharm,
     "StrongLuckCharm": StrongLuckCharm,
     "GoldenToilet": GoldenToilet,
+    "GoldenCoin": GoldenCoin,
 }
 
 
@@ -337,6 +347,7 @@ class Shop:
         WeakLuckCharm,
         StrongLuckCharm,
         GoldenToilet,
+        GoldenCoin,
     ]
 
 
