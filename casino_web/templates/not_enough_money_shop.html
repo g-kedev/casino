@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="shop_title">Welcome to the Shop</h1>
+<div class="alert">
+    <span class="close_button" onclick="this.parentElement.style.display='none'">&times;</span>
+    <p class="non_valid_bet_text">Not enough Money</p>
+</div>
+<p class="display_credits">Balance: {{ credit_safe }} GKcredits</p>
+<div class="container">
+    <div class="item_grid">
+        {% for item in shop%}
+        <div class="item">
+            <form method="POST" action="/buy_item">
+                <input type="hidden" name="item_slug" value="{{ item.slug }}">
+                <img src="../static/item_imgs/{{ item.img_file }}" alt="item_img" class="item-img">
+                <p class="item_name">{{ item.name }}</p>
+                <p>{{ item.price }} GKcredits</p>
+                <p>({{ item.description }})</p>
+                <button type="submit" name="buy" class="default-buttons buy-button">Buy</button>
+            </form>
+        </div>
+        {%endfor%}
+    </div>
+</div>
+<a href="/game" class="default-buttons back-button">Back</a>
+</form>
+<script src="../static/scripts/disappear_alert.js"></script>
+{% endblock %}

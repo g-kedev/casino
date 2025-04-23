@@ -1,0 +1,10 @@
+{% extends 'show_savestate.html' %}
+{% block content %}
+    <div class="alert">
+        <span class="close_button" onclick="this.parentElement.style.display='none'">&times;</span>
+        <p class="non_valid_text">Max amount of savestates reached.</p>
+    </div>
+
+    {{ super() }} 
+<script src="../static/scripts/disappear_alert.js"></script>
+{% endblock %}

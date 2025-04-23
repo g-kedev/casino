@@ -1,10 +1,13 @@
 {% extends 'base.html' %}
 {% block title %}Career{% endblock %}
 {% block content %}
+<div class="stats-container">
+  <p class="title-stats">Career Stats</p>
   <div class="stats">
-      <p>Career Profit: {{ career_profit }}</p>
-      <p>Career Spins: {{ career_spins }}</p>
+      <p>Career Profit: {{ mysavestate.career_profit }}</p>
+      <p>Career Spins: {{ mysavestate.career_spins }}</p>
   </div>
+</div>
   <form method="post" action="/game" name="back-button">
   <a href="/game" class="default-buttons back-button">Back</a>
   </form>

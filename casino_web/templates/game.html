@@ -2,18 +2,44 @@
 {% block content %}
     <a href="/options_game"><button class="options_button_game"><img alt="options_button_image" class="options_button_image"></button></a>
     <div class="options_container">
-        <a href="{{ url_for('big_increase_credits') }}"><button class="default-buttons">+10000000000000000000000000000000000 GKcredits</button></a>
-        <a href="{{ url_for('increase_credits') }}"><button class="default-buttons">+100 GKcredits</button></a>
-        <a href="{{ url_for('decrease_credits') }}"><button class="default-buttons">-100 GKcredits</button></a>
-        <a href="{{ url_for('place_bet') }}"><button class="default-buttons">Gamble</button></a>
-        <a href="{{ url_for('reset_credits') }}"><button class="default-buttons">Reset Balance</button></a>
-        <a href="{{ url_for('career_stats') }}"><button class="default-buttons">Career Stats</button></a>
-        <a href="{{ url_for('save_score') }}"><button class="default-buttons">Save Game</button></a>
-        <a href="{{ url_for('open_shop') }}"><button class="default-buttons">Open Shop</button></a>
-        <a href="{{ url_for('main') }}" class="default-buttons no-underline">Main Menu</a>
+        <a href="{{ url_for('place_bet') }}"><button class="default-buttons default-buttons-modified">Gamble</button></a>
+        <a href="{{ url_for('open_shop') }}"><button class="default-buttons default-buttons-modified">Open Shop</button></a>
+        <a href="{{ url_for('career_stats') }}"><button class="default-buttons default-buttons-modified">Career Stats</button></a>
+        <a href="{{ url_for('sure_return_main') }}" class="default-buttons no-underline default-buttons-modified">Return to Main Menu</a>
     </div>
-
+    <div class="inventory">
+        <p class="inventory-title">Inventory</p>
+        <div class="item-display-container">
+            {% if mysavestate.items %}
+                {% for item in mysavestate.items %}
+                <div class="display-item">
+                    <div class="left-container-item">
+                        {% if item.charges %}
+                            <input type="hidden" id="state" name="{{ item.active }}">
+                            <input type="hidden" id="slug" name="{{ item.slug }}">
+                            <input type="hidden" id="item_id" name="{{ item.id }}">
+                            {% if item.active %}
+                                <button class="activated-deactivated-button" onclick="activate_deactivate()">Activated</button>
+                            {% else %}
+                                <button class="activated-deactivated-button" onclick="activate_deactivate()">Deactivated</button>
+                            {% endif %}
+                        {% endif %}
+                        <img src="../static/item_imgs/{{ item.img_file }}" class="item-image-inventory">
+                    </div>
+                    <div class="item-information">
+                        <p class="item-name">{{ item.name}}</p>
+                        {% if item.charges %}
+                        <p class="item-information">Charges: {{ item.charges }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <p class="no-items-yet">No Items Yet</p>
+            {% endif %}
+        </div>
+    </div>
+<script src="../static/scripts/activate-deactivate-button.js"></script>
     {{ super() }} 
-
 {% endblock %}
 

@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for, session, request  # type: ignore
+from flask import Flask, render_template, redirect, url_for, session, request, jsonify  # type: ignore
 from dotenv import load_dotenv  # type: ignore
 from static.config import CONFIG, PROFIT_OUTPUT
 from abc import ABC, abstractmethod
@@ -60,14 +60,16 @@ def db_decorator_class(func):
 class Item(ABC):
     def __init__(self, id=None):
         self.id = id
+        if id is None:
+            self.save_to_db()
         if id is not None:
             self.load_from_db()
 
     def as_dict(self):
-        return {}
+        return {"slug": self.slug}
 
     @db_decorator_class
-    def save_to_db(self, cur):
+    def save_to_db(self, cur, id=None):
         json_st = json.dumps(self.as_dict())
         if self.id is None:
             cur.execute(
@@ -93,6 +95,7 @@ class User:
         self.name = username
         self.id = self.get_user_id()
         self.savestates = list(self.get_savestates())
+        self.current_savestates = list(self.get_current_savestates())
 
     @staticmethod
     @db_decorator
@@ -118,13 +121,22 @@ class User:
         id = result[0]
         return id
 
+    @db_decorator_class
+    def get_current_savestates(self, cur):
+        cur.execute(
+            "SELECT id FROM savestate WHERE user_id = ? AND mode = ?",
+            (self.id, session["game_mode"]),
+        )
+        results = cur.fetchall()
+        return [Savestate(row[0]) for row in results]
+
 
 class Savestate:
     @db_decorator_class
     def __init__(self, cur, id):
         self.id = id
         cur.execute(
-            "SELECT name, balance, career_spins, career_profit FROM savestate WHERE id = ?",
+            "SELECT name, balance, career_spins, career_profit, mode FROM savestate WHERE id = ?",
             (self.id,),
         )
         result = cur.fetchone()
@@ -133,6 +145,7 @@ class Savestate:
         self.career_spins = result[2]
         self.career_profit = result[3]
         self.items = list(self._load_items())
+        self.game_mode = result[4]
 
     @classmethod
     @db_decorator
@@ -156,9 +169,13 @@ class Savestate:
             ItemClass = SLUG_CLASS_MAP.get(item_dict.pop("slug"), None)
             # ItemClass = GoldenTicket
             if ItemClass and ItemClass.slug != "VIPMembership":
-                item = ItemClass(item_id, **item_dict)
+                item = ItemClass(item_id)
+                item.savestate = self
                 # item = GoldenTicket(item_id, **item_dict)
                 yield item
+
+    def get_item_by_slug(self, slug):
+        return next((item for item in self.items if item.slug == slug), None)
 
 
 class SavestateItem:
@@ -193,32 +210,31 @@ class JackpotModifier(Item):
 class JackpotMultiplier(JackpotModifier):
     multiplier = 1
 
-    def __init__(self, multiplier=None):
-        super().__init__()
-
-        if multiplier is not None:
-            self.multiplier = multiplier
-
     @db_decorator
-    def modify_jackpot(cur, self, original: float) -> float:
-        x = hasattr(self, "charges")
-        if x:
-            if self.charges == 0:
-                cur.execute(
-                    "SELECT id, item FROM items WHERE savestate_id = ?",
-                    (session["savestate_id"]),
-                )
-                items = cur.fetchall()
-                for item in items:
-                    item_id = item[0]
-                    item_json = item[1]
-                    item_data = json.loads(item_json)
-                    item_name = item_data.get("slug")
-                    if item_name == self:
-                        cur.execute("DELETE FROM items WHERE id = ?", (item_id))
-                        return original
-            self.charges -= 1
-        return original * self.multiplier
+    def modify_jackpot(cur, self, jackpot: float) -> float:
+        if hasattr(self, "charges"):
+            if self.charges > 0 and self.active:
+                self.charges -= 1
+                jackpot *= self.multiplier
+                self.save_to_db()
+        else:
+            jackpot *= self.multiplier
+        return jackpot
+
+
+@db_decorator
+def remove_items(cur):
+    mysavestate = Savestate(session["savestate_id"])
+    # delete items with charges where charges == 0 from db
+    for item in mysavestate.items:
+        if hasattr(item, "charges") and item.charges == 0:
+            cur.execute("DELETE FROM items WHERE id = ?", (item.id,))
+    # make new list with all the items that don't have charges or where charges > 0
+    mysavestate.items = [
+        item
+        for item in mysavestate.items
+        if not hasattr(item, "charges") or item.charges > 0
+    ]
 
 
 class GoldenStatue(JackpotMultiplier):
@@ -233,19 +249,27 @@ class GoldenStatue(JackpotMultiplier):
 class GoldenTicket(JackpotMultiplier):
     multiplier = 3
     price = 150000
-    charges = 3
     img_file = "three_times_multiplier_ticket.png"
     name = "3x Profit Multiplier"
     description = "+200% Money Multiplier with 3 charges "
     slug = "GoldenTicket"
+    active = True
 
-    def __init__(self, id, charges):
+    def __init__(self, id=None):
+        self.charges = 3
         super().__init__(id)
-        self.charges = charges
 
-    def load_from_db(self, id) -> dict:
+    def as_dict(self):
+        item_dict = super().as_dict()
+        item_dict["charges"] = self.charges
+        item_dict["active"] = self.active
+        return item_dict
+
+    def load_from_db(self) -> dict:
         properties = super().load_from_db()
         self.charges = properties["charges"]
+        self.active = properties["active"]
+        return properties
 
 
 class Clover(LuckMultiplier):
@@ -310,7 +334,6 @@ class Shop:
         GoldenTicket,
         GoldenStatue,
         Clover,
-        VIPMembership,
         WeakLuckCharm,
         StrongLuckCharm,
         GoldenToilet,
@@ -325,33 +348,10 @@ def main():
 
 @app.route("/game", methods=["POST", "GET"])
 def game():
+    mysavestate = Savestate(session["savestate_id"])
     return render_template(
-        "game.html", credit_safe=session["credit_safe"], game_mode=session["game_mode"]
+        "game.html", credit_safe=session["credit_safe"], mysavestate=mysavestate
     )
-
-
-@app.route("/increase")
-def increase_credits():
-    session["credit_safe"] += 100
-    return render_template("game.html", credit_safe=session["credit_safe"])
-
-
-@app.route("/decrease")
-def decrease_credits():
-    session["credit_safe"] -= 100
-    return render_template("game.html", credit_safe=session["credit_safe"])
-
-
-@app.route("/big_increase")
-def big_increase_credits():
-    session["credit_safe"] += 10000000000000000000000000000000000
-    return render_template("game.html", credit_safe=session["credit_safe"])
-
-
-@app.route("/reset")
-def reset_credits():
-    session["credit_safe"] = 0
-    return render_template("game.html", credit_safe=session["credit_safe"])
 
 
 @app.route("/place_bet")
@@ -373,25 +373,6 @@ def validate_bet():
         return render_template("non_valid_bet.html", credit_safe=session["credit_safe"])
 
 
-@app.route("/non_valid_bet", methods=["POST"])
-def non_valid_bet():
-    try:
-        session["money_bet"] = int(request.form["money_bet"])
-        if session["money_bet"] <= 0 or session["money_bet"] > session["credit_safe"]:
-            return render_template(
-                "non_valid_bet.html", credit_safe=session["credit_safe"]
-            )
-        else:
-            session["credit_safe"] -= session["money_bet"]
-            return render_template(
-                "random_numbers.html",
-                credit_safe=session["credit_safe"],
-                money_bet=session["money_bet"],
-            )
-    except ValueError:
-        return render_template("non_valid_bet.html", credit_safe=session["credit_safe"])
-
-
 @app.route("/credits")
 def credits():
     return render_template("credits.html")
@@ -399,7 +380,9 @@ def credits():
 
 @app.route("/options_game")
 def options_game():
-    return render_template("options_game.html", user_name=session["username"])
+    myuser = User(session["username"])
+    mysavestate = Savestate(session["savestate_id"])
+    return render_template("options_game.html", myuser=myuser, mysavestate=mysavestate)
 
 
 @app.route("/options_main")
@@ -437,11 +420,13 @@ def choose_game_mode():
 def get_profit():
     get_calculated_profit()
     get_balance_expressions()
+    save_game()
     return redirect(url_for("random_numbers"))
 
 
 @app.route("/random_numbers")
 def random_numbers():
+    session["credit_safe"] = round(session["credit_safe"], 3)
     return render_template(
         "random_numbers.html",
         first_number=session["first_number"],
@@ -449,6 +434,7 @@ def random_numbers():
         third_number=session["third_number"],
         credit_safe=session["credit_safe"],
         balance=session["balance"],
+        expression=session["expression"],
         effectiv_profit=session["effectiv_profit"],
         balance_expression=session["balance_expression"],
         balance_amount=session["balance_amount"],
@@ -458,11 +444,8 @@ def random_numbers():
 
 @app.route("/career_stats")
 def career_stats():
-    return render_template(
-        "career_stats.html",
-        career_spins=session["career_spins"],
-        career_profit=session["career_profit"],
-    )
+    mysavestate = Savestate(session["savestate_id"])
+    return render_template("career_stats.html", mysavestate=mysavestate)
 
 
 @app.route("/load_score", methods=["POST"])
@@ -482,9 +465,8 @@ def load_score():
     return redirect(url_for("show_savestate"))
 
 
-@app.route("/save_score")
 @db_decorator
-def save_score(cur):
+def save_game(cur):
     credit_safe = str(int(session["credit_safe"]))
     cur.execute(
         "UPDATE savestate SET balance = ?, career_profit = ?, career_spins = ? WHERE id = ?",
@@ -559,6 +541,7 @@ def load_delete_savestate(cur):
             session["credit_safe"] = credit_safe
             session["career_profit"] = data[4]
             session["career_spins"] = data[5]
+            save_game()
             return redirect(url_for("game"))
         elif "final-delete" in request.form:
             cur.execute(
@@ -569,16 +552,33 @@ def load_delete_savestate(cur):
             return redirect(url_for("show_savestate"))
 
 
-@app.route("/test")
-def test():
-    return render_template("test.html")
-
-
 @app.route("/create_savestate", methods=["POST"])
 def create_savestate():
     if request.method == "POST":
         myuser = User(session["username"])
+        if len(myuser.current_savestates) >= 10:
+            return redirect(url_for("max_savestates"))
         return render_template("name_savestate.html", myuser=myuser)
+
+
+@app.route("/max_savestates")
+def max_savestates():
+    myuser = User(session["username"])
+    return render_template("max_savestates.html", myuser=myuser)
+
+
+@app.route("/sure_return_main", methods=["POST", "GET"])
+def sure_return_main():
+    if "confirm" in request.form:
+        return redirect(url_for("main"))
+    elif "cancel" in request.form:
+        return redirect(url_for("game"))
+    mysavestate = Savestate(session["savestate_id"])
+    return render_template(
+        "sure_return_main.html",
+        credit_safe=session["credit_safe"],
+        mysavestate=mysavestate,
+    )
 
 
 @app.route("/name_savestate", methods=["POST"])
@@ -587,6 +587,9 @@ def name_savestate(cur):
     if request.method == "POST":
         if "accept" in request.form:
             # create new savestate and name it
+            myuser = User(session["username"])
+            if len(myuser.current_savestates) >= 10:
+                return redirect(url_for("max_savestates"))
             savestate_name = request.form["savestate_name"]
             cur.execute(
                 "SELECT id FROM users WHERE username = ?",
@@ -600,9 +603,10 @@ def name_savestate(cur):
             )
             savestates = cur.fetchall()
             try:
+                credit_safe = get_starting_balance()
                 cur.execute(
-                    "INSERT INTO savestate (user_id, mode, name) VALUES (?,?,?)",
-                    (user_id, session["game_mode"], savestate_name),
+                    "INSERT INTO savestate (user_id, mode, name, balance) VALUES (?,?,?,?)",
+                    (user_id, session["game_mode"], savestate_name, credit_safe),
                 )
                 return redirect(url_for("show_savestate"))
             except mariadb.IntegrityError:
@@ -620,62 +624,74 @@ def open_shop():
     )
 
 
+@app.route("/update_state", methods=["POST"])
+def update_state():
+    data = request.get_json()
+    state = data.get("state")
+    slug = data.get("slug")
+    mysavestate = Savestate(session["savestate_id"])
+    item = mysavestate.get_item_by_slug(slug)
+    if item and hasattr(item, "active"):
+        item.active = state
+        item.save_to_db(data.get("id"))
+        return jsonify({"status": "success", "slug": slug, "state": state})
+    return jsonify(
+        {"status": "error", "slug": slug, "message": "item not found in inventory"}
+    )
+
+
 @app.route("/buy_item", methods=["POST"])
 def buy_item():
     if request.method == "POST":
         if "buy" in request.form:
+            mysavestate = Savestate(session["savestate_id"])
             item_slug = request.form.get("item_slug")
-            item_obj = globals()[item_slug]
-            item = item_obj()
-            session["item_slug"] = item_slug
-            session["item_name"] = item.name
-            session["item_price"] = item.price
-            try:
-                session["item_charges"] = item.charges
-            except AttributeError:
-                session["item_charges"] = False
+            item_class = globals()[item_slug]
+            session["item_slug"] = item_class.slug
+            session["item_price"] = item_class.price
+            for item in mysavestate.items:
+                if session["item_slug"] == item.slug:
+                    return redirect(url_for("item_already_bought"))
             return render_template(
-                "buy_item_sure.html", item_name=item.name, item_img_file=item.img_file
+                "buy_item_sure.html",
+                item_name=item_class.name,
+                item_img_file=item_class.img_file,
             )
 
 
 @app.post("/buy_item_sure")
-@db_decorator
-def buy_item_sure(cur):
-    mysavestate = Savestate(session["savestate_id"])
+def buy_item_sure():
     if "accept" in request.form:
         if session["credit_safe"] > session["item_price"]:
-            for item in mysavestate.items:
-                if session["item_slug"] == item.slug:
-                    return render_template(
-                        "item_already_bought.html",
-                        shop=Shop.store,
-                        credit_safe=session["credit_safe"],
-                    )
-            session["credit_safe"] -= session["item_price"]
-            if session["item_charges"]:
-                item_json = json.dumps(
-                    {
-                        "slug": session["item_slug"],
-                        "charges": session["item_charges"],
-                    }
-                )
-            else:
-                item_json = json.dumps({"slug": session["item_slug"]})
-            cur.execute(
-                "INSERT INTO items (savestate_id, item) VALUES(?, ?)",
-                (
-                    session["savestate_id"],
-                    item_json,
-                ),
-            )
+            item_class = globals()[session["item_slug"]]
+            item = item_class()
+            session["credit_safe"] -= item.price
+            save_game()
             return redirect(url_for("open_shop"))
         else:
-            return render_template("not_enough_money.html")
+            return redirect(url_for("not_enough_money_shop"))
     elif "decline" in request.form:
         return redirect(url_for("open_shop"))
     else:
         return "missing form value", 400
+
+
+@app.route("/item_already_bought")
+def item_already_bought():
+    return render_template(
+        "item_already_bought.html",
+        shop=Shop.store,
+        credit_safe=session["credit_safe"],
+    )
+
+
+@app.route("/not_enough_money_shop")
+def not_enough_money_shop():
+    return render_template(
+        "not_enough_money_shop.html",
+        shop=Shop.store,
+        credit_safe=session["credit_safe"],
+    )
 
 
 @db_decorator
@@ -693,15 +709,20 @@ def db_auto_create(cur):
 
 # functions
 def calculate_profit(profit_mode):
-    mysavestate = Savestate(session["savestate_id"])
     game_mode = session["game_mode"]
     for confs in CONFIG[game_mode][profit_mode]:
         if session["money_bet"] >= confs["threshold"]:
             profit_calculated = session["money_bet"] * confs["profit"]
+    return profit_calculated
+
+
+def apply_item_effects(profit_calculated):
+    mysavestate = Savestate(session["savestate_id"])
     if mysavestate.items is not None:
         for item in mysavestate.items:
             if issubclass(type(item), JackpotModifier):
                 profit_calculated = item.modify_jackpot(profit_calculated)
+        remove_items()
     return profit_calculated
 
 
@@ -712,11 +733,11 @@ def halve_credit_safe():
 
 
 def generate_numbers():
-    my_savestate = Savestate(session["savestate_id"])
+    mysavestate = Savestate(session["savestate_id"])
     session["credit_safe"] -= session["money_bet"]
     luck = 1
-    if my_savestate.items is not None:
-        for item in my_savestate.items:
+    if mysavestate.items is not None:
+        for item in mysavestate.items:
             if issubclass(type(item), LuckModifier):
                 luck = item.modify_luck(luck)
     diff_profits = []
@@ -729,7 +750,8 @@ def generate_numbers():
         diff_profits.append(profit_calculated)
         luck -= 1
     index = diff_profits.index(max(diff_profits))
-    final_profit = diff_profits[index]
+    profit = diff_profits[index]
+    final_profit = apply_item_effects(profit)
     final_numbers = diff_numbers[index]
     return final_profit, final_numbers
 
@@ -744,7 +766,14 @@ def generate_numbers_once():
 
 def get_profit_mode(numbers):
     if all(x == numbers[0] for x in numbers):
-        profit_mode = "triple"
+        if all(x == 7 for x in numbers) and session["game_mode"] != "troll":
+            profit_mode = "jackpot"
+        elif all(x == 7 for x in numbers) and session["game_mode"] == "troll":
+            profit_mode = "jackpot_negativ"
+        elif all(x == 1 for x in numbers) and session["game_mode"] == "troll":
+            profit_mode = "jackpot_reverse"
+        else:
+            profit_mode = "triple"
     elif (
         numbers[0] == numbers[1] or numbers[0] == numbers[2] or numbers[1] == numbers[2]
     ):
@@ -786,6 +815,10 @@ def get_balance_expressions():
         if session["effectiv_profit"] >= confs["threshold"]:
             session["expression"] = confs["expression"]
             break
+
+
+def get_starting_balance():
+    return CONFIG[session["game_mode"]]["STARTING_MONEY"]
 
 
 if __name__ == "__main__":
