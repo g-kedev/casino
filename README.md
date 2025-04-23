@@ -28,7 +28,7 @@ Nevertheless, Feedback, Issue reports as well as Improvement Ideas are still ver
 
         There are different game_modes in the game:
             - Normal: 
-                Starting Money: 10'000 GKcredits
+                Starting Money: 25'000 GKcredits
                 Winning Combinations: 
                     3/3 or 2/3 numbers are the same (555 or 343). If you get 3 different numbers like 584 then you get 5% back but still lose credits (because of your moneybet).
                     If you get 777 you get the Jackpot.
@@ -36,7 +36,7 @@ Nevertheless, Feedback, Issue reports as well as Improvement Ideas are still ver
                     You can only lose as much as your bet is. The loss is your bet so if I place 100 and win 200 (moneybet * 2) I only make 100 GKcredits profit.
 
             - Hardcore:
-                Starting Money: 100'000 GKcredits
+                Starting Money: 300'000 GKcredits
                 Winning Combinations:
                     Same as in the Normal mode.
                     You can also win the Jackpot with 777.
