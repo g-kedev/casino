@@ -11,7 +11,7 @@ CONFIG = {
     "normal": {
         "items": [],
         "items_bought": [],
-        "STARTING_MONEY": 10000,
+        "STARTING_MONEY": 25000,
         "mode_welcome_message": f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Hallo, du befindest dich im normalen Modus, verdiene dir GKcredits und werde reich.{RESET}",
         "jackpot": [{"threshold": 0, "profit": 1000000000000000000}],
         "triple": [
@@ -36,7 +36,7 @@ CONFIG = {
     "hardcore": {
         "items": [],
         "items_bought": [],
-        "STARTING_MONEY": 100000,
+        "STARTING_MONEY": 300000,
         "mode_welcome_message": f"{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK}Willkommen zum {FAIL}hardcore Modus.{RESET}{BOLD}{BACKGROUNDCOLOR_LIGHTBLACK} Gewinne viel oder verliere alles!{RESET}",
         "jackpot": [{"threshold": 0, "profit": 1000000000000000000}],
         "triple": [
