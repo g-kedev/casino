@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for, session, request  # type: ignore
+from flask import Flask, render_template, redirect, url_for, session, request, jsonify  # type: ignore
 from dotenv import load_dotenv  # type: ignore
 from static.config import CONFIG, PROFIT_OUTPUT
 from abc import ABC, abstractmethod
@@ -174,6 +174,12 @@ class Savestate:
                 # item = GoldenTicket(item_id, **item_dict)
                 yield item
 
+    def get_item_by_slug(self, slug):
+        for item in self.items:
+            if item.slug == slug:
+                return item
+            return None
+
 
 class SavestateItem:
     def __init__(self, id):
@@ -210,7 +216,7 @@ class JackpotMultiplier(JackpotModifier):
     @db_decorator
     def modify_jackpot(cur, self, jackpot: float) -> float:
         if hasattr(self, "charges"):
-            if self.charges > 0:
+            if self.charges > 0 and self.activ:
                 self.charges -= 1
                 jackpot *= self.multiplier
                 self.save_to_db()
@@ -250,6 +256,7 @@ class GoldenTicket(JackpotMultiplier):
     name = "3x Profit Multiplier"
     description = "+200% Money Multiplier with 3 charges "
     slug = "GoldenTicket"
+    activ = True
 
     def __init__(self, id=None):
         self.charges = 3
@@ -258,11 +265,13 @@ class GoldenTicket(JackpotMultiplier):
     def as_dict(self):
         item_dict = super().as_dict()
         item_dict["charges"] = self.charges
+        item_dict["activ"] = self.activ
         return item_dict
 
     def load_from_db(self) -> dict:
         properties = super().load_from_db()
         self.charges = properties["charges"]
+        self.activ = properties["activ"]
         return properties
 
 
@@ -342,8 +351,9 @@ def main():
 
 @app.route("/game", methods=["POST", "GET"])
 def game():
+    mysavestate = Savestate(session["savestate_id"])
     return render_template(
-        "game.html", credit_safe=session["credit_safe"], game_mode=session["game_mode"]
+        "game.html", credit_safe=session["credit_safe"], mysavestate=mysavestate
     )
 
 
@@ -615,6 +625,19 @@ def open_shop():
     return render_template(
         "shop.html", shop=Shop.store, credit_safe=session["credit_safe"]
     )
+
+
+@app.route("/update_state", methods=["POST"])
+def update_state():
+    data = request.get_json()
+    state = data.get("state")
+    slug = data.get("slug")
+    mysavestate = Savestate(session["savestate_id"])
+    item = mysavestate.get_item_by_slug(slug)
+    if item:
+        item.activ = state
+        item.save_to_db(data.get("id"))
+    return jsonify({"status": "success", "slug": slug, "state": state})
 
 
 @app.route("/buy_item", methods=["POST"])

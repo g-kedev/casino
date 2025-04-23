@@ -876,6 +876,95 @@ body:has(.troll-button-container:hover){
     animation: randomColor 1s linear infinite;
 }
 
+
+.item-display-container {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    z-index: 1000;
+    max-width: 90%;
+    border: #777 solid 2px;
+    background-color: #3B231D;
+  }
+  
+  .display-item {
+    display: flex;
+    flex-direction: row;
+    background-color: #555;
+    padding: 7px;
+    gap: 5px;
+    border-radius: 8px;
+    text-align: center;
+    height: 84px;
+    width: auto;
+    justify-content: center;
+    align-items: center;
+  }
+  
+.item-image-inventory {
+    max-width: 130px;
+    height: auto;
+    margin: 0;
+}
+
+.inventory-title {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 117px;
+    font-size: 27px;
+}
+
+.item-image-inventory {
+    width: 100%;
+    height: 80px;
+    object-fit: cover;
+    margin: 0;
+}
+
+.no-items-yet {
+    font-size: 25px;
+}
+
+.item-information {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0;
+}
+
+.item-name {
+    margin: 0;
+    margin-right: 5px;
+}
+
+.item-charges {
+    margin: 0;
+    margin-right: 5px;
+}
+
+.left-container-item {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+}
+
+.activated-deactivated-button {
+    font-size: 10px;
+    width: fit-content;
+    background-color: #444;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
 .default-buttons-modified {
     font-size: 35px;
 }
