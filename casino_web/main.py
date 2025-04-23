@@ -175,10 +175,7 @@ class Savestate:
                 yield item
 
     def get_item_by_slug(self, slug):
-        for item in self.items:
-            if item.slug == slug:
-                return item
-            return None
+        return next((item for item in self.items if item.slug == slug), None)
 
 
 class SavestateItem:
@@ -216,7 +213,7 @@ class JackpotMultiplier(JackpotModifier):
     @db_decorator
     def modify_jackpot(cur, self, jackpot: float) -> float:
         if hasattr(self, "charges"):
-            if self.charges > 0 and self.activ:
+            if self.charges > 0 and self.active:
                 self.charges -= 1
                 jackpot *= self.multiplier
                 self.save_to_db()
@@ -256,7 +253,7 @@ class GoldenTicket(JackpotMultiplier):
     name = "3x Profit Multiplier"
     description = "+200% Money Multiplier with 3 charges "
     slug = "GoldenTicket"
-    activ = True
+    active = True
 
     def __init__(self, id=None):
         self.charges = 3
@@ -265,13 +262,13 @@ class GoldenTicket(JackpotMultiplier):
     def as_dict(self):
         item_dict = super().as_dict()
         item_dict["charges"] = self.charges
-        item_dict["activ"] = self.activ
+        item_dict["active"] = self.active
         return item_dict
 
     def load_from_db(self) -> dict:
         properties = super().load_from_db()
         self.charges = properties["charges"]
-        self.activ = properties["activ"]
+        self.active = properties["active"]
         return properties
 
 
@@ -634,10 +631,13 @@ def update_state():
     slug = data.get("slug")
     mysavestate = Savestate(session["savestate_id"])
     item = mysavestate.get_item_by_slug(slug)
-    if item:
-        item.activ = state
+    if item and hasattr(item, "active"):
+        item.active = state
         item.save_to_db(data.get("id"))
-    return jsonify({"status": "success", "slug": slug, "state": state})
+        return jsonify({"status": "success", "slug": slug, "state": state})
+    return jsonify(
+        {"status": "error", "slug": slug, "message": "item not found in inventory"}
+    )
 
 
 @app.route("/buy_item", methods=["POST"])

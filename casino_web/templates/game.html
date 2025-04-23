@@ -15,10 +15,10 @@
                 <div class="display-item">
                     <div class="left-container-item">
                         {% if item.charges %}
-                            <input type="hidden" id="state" name="{{ item.activ }}">
+                            <input type="hidden" id="state" name="{{ item.active }}">
                             <input type="hidden" id="slug" name="{{ item.slug }}">
                             <input type="hidden" id="item_id" name="{{ item.id }}">
-                            {% if item.activ %}
+                            {% if item.active %}
                                 <button class="activated-deactivated-button" onclick="activate_deactivate()">Activated</button>
                             {% else %}
                                 <button class="activated-deactivated-button" onclick="activate_deactivate()">Deactivated</button>

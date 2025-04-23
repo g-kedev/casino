@@ -7,8 +7,12 @@ state = (state == "True")
 
 function activate_deactivate() {
     state = !state;
-    state_button.innerHTML = state ? "Activated" : "Deactivated";
-    send_post(state, slug, id)
+    try {
+        send_post(state, slug, id);
+        state_button.innerHTML = state ? "Activated" : "Deactivated";
+    } catch (e) {
+        throw new Error('Error in the request: ${error.message}');
+    }
 }
 
 function send_post(state, slug, id) {
