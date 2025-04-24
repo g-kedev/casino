@@ -18,7 +18,7 @@ Nevertheless, Feedback, Issue reports as well as Improvement Ideas are still ver
 
 ### Visit Website:
         I deployed the Project on a VM, which runs on an intern server.
-        You can reach the Website over 10.202.99.108 or (insert domain names)
+        You can reach the Website over 10.202.99.108 or http://vm-gregoryk-casino-web-01.tux42.ch/ and http://casino.tux42.ch
         NOTE: You have to be connected to the adfinis vpn to access the Website.
 
 ## About the Game itself:

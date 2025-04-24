@@ -52,10 +52,10 @@ CONFIG = {
             {"threshold": 0, "profit": 5},
         ],
         "single": [
-            {"threshold": 500000, "profit": -0.75},
-            {"threshold": 100000, "profit": -0.85},
-            {"threshold": 20000, "profit": -0.95},
-            {"threshold": 0, "profit": -1.5},
+            {"threshold": 500000, "profit": -0.45},
+            {"threshold": 100000, "profit": -0.65},
+            {"threshold": 20000, "profit": -0.75},
+            {"threshold": 0, "profit": -0.85},
             # negativ win it takes the "profit" from the credit safe addtionaly to the money bet to create an even bigger loss
         ],
     },
