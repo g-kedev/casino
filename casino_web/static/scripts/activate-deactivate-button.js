@@ -6,12 +6,12 @@ var state = document.getElementById("state").getAttribute("name")
 state = (state == "True")
 
 function activate_deactivate() {
-    state = !state;
     try {
-        send_post(state, slug, id);
+        send_post(!state, slug, id);
+        state = !state;
         state_button.innerHTML = state ? "Activated" : "Deactivated";
     } catch (e) {
-        throw new Error('Error in the request: ${error.message}');
+        console.error('Error in the request:', e);
     }
 }
 
@@ -34,6 +34,6 @@ function send_post(state, slug, id) {
         console.log('Successfull response', data);
     })
     .catch(error => {
-        console.error('Error in the request:', error);
+        throw new Error(`Error in the request: ${error.message}`);
     });
 }

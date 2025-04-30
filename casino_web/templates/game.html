@@ -18,11 +18,7 @@
                             <input type="hidden" id="state" name="{{ item.active }}">
                             <input type="hidden" id="slug" name="{{ item.slug }}">
                             <input type="hidden" id="item_id" name="{{ item.id }}">
-                            {% if item.active %}
-                                <button class="activated-deactivated-button" onclick="activate_deactivate()">Activated</button>
-                            {% else %}
-                                <button class="activated-deactivated-button" onclick="activate_deactivate()">Deactivated</button>
-                            {% endif %}
+                            <button class="activated-deactivated-button" onclick="activate_deactivate()">{% if item.active %}Activated{% else %}Deactivated{% endif %}</button>
                         {% endif %}
                         <img src="../static/item_imgs/{{ item.img_file }}" class="item-image-inventory">
                     </div>

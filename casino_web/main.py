@@ -1,6 +1,11 @@
 from flask import Flask, render_template, redirect, url_for, session, request, jsonify  # type: ignore
 from dotenv import load_dotenv  # type: ignore
-from static.config import CONFIG, PROFIT_OUTPUT
+from static.config import (
+    CONFIG,
+    PROFIT_OUTPUT,
+    SAVESTATE_NAME_MAX_LENGTH,
+    USERNAME_MAX_LENGTH,
+)
 from abc import ABC, abstractmethod
 from functools import wraps
 import json
@@ -493,7 +498,7 @@ def save_game(cur):
 
 @app.route("/get_username", methods=["POST", "GET"])
 def get_username():
-    return render_template("get_username.html")
+    return render_template("get_username.html", USERNAME_MAX_LENGTH=USERNAME_MAX_LENGTH)
 
 
 @app.route("/validate_username", methods=["POST"])
@@ -501,7 +506,11 @@ def validate_username():
     if request.method == "POST":
         pattern = r"^[A-Za-z0-9_]+$"
         session["username"] = request.form["username"]
-        if re.match(pattern, session["username"]) and session["username"] is not None:
+        if (
+            session["username"] is not None
+            and len(session["username"]) <= USERNAME_MAX_LENGTH
+            and re.match(pattern, session["username"])
+        ):
             return redirect(url_for("load_user"))
         else:
             return redirect(url_for("non_valid_username"))
@@ -569,7 +578,11 @@ def create_savestate():
         myuser = User(session["username"])
         if len(myuser.current_savestates) >= 10:
             return redirect(url_for("max_savestates"))
-        return render_template("name_savestate.html", myuser=myuser)
+        return render_template(
+            "name_savestate.html",
+            myuser=myuser,
+            SAVESTATE_NAME_MAX_LENGTH=SAVESTATE_NAME_MAX_LENGTH,
+        )
 
 
 @app.route("/max_savestates")
@@ -613,6 +626,10 @@ def name_savestate(cur):
                 (session["username"], session["game_mode"]),
             )
             savestates = cur.fetchall()
+            if savestate_name > SAVESTATE_NAME_MAX_LENGTH:
+                return render_template(
+                    "non_valid_savestate_name.html", savestates=savestates
+                )
             try:
                 credit_safe = get_starting_balance()
                 cur.execute(
