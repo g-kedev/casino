@@ -626,7 +626,7 @@ def name_savestate(cur):
                 (session["username"], session["game_mode"]),
             )
             savestates = cur.fetchall()
-            if savestate_name > SAVESTATE_NAME_MAX_LENGTH:
+            if len(savestate_name) > SAVESTATE_NAME_MAX_LENGTH:
                 return render_template(
                     "non_valid_savestate_name.html", savestates=savestates
                 )
